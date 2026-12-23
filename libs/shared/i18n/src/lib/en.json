@@ -10,5 +10,21 @@
     "languageEnglish": "English",
     "languageFrench": "French",
     "logoLabel": "VentureBridge Global"
+  },
+  "email": {
+    "common": {
+      "signature": "The VentureBridge Global team",
+      "automated": "This is an automatic message. Please do not reply."
+    },
+    "verifyEmail": {
+      "subject": "Confirm your email address",
+      "preheader": "One step left to open your VentureBridge Global account.",
+      "greeting": "Hello {{name}},",
+      "intro": "Thank you for creating your VentureBridge Global account. Please confirm that this email address is yours.",
+      "button": "Confirm my email",
+      "linkHelp": "If the button does not work, copy this link into your browser:",
+      "expiry": "This link is valid for {{hours}} hours and works only once.",
+      "ignore": "If you did not create this account, you can ignore this email."
+    }
   }
 }

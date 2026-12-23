@@ -37,3 +37,21 @@ POST {{api}}/auth/sign-up
 Content-Type: application/json
 
 { "role": "founder", "fullName": "Test Extra", "email": "extra@example.com", "phone": "+237600000005", "password": "a long test passphrase", "locale": "fr", "isAdmin": true }
+
+### Confirm the email → 200 (paste the token from the email in Mailpit: http://localhost:8025)
+POST {{api}}/auth/verify-email
+Content-Type: application/json
+
+{ "token": "PASTE_THE_43_CHARACTER_TOKEN_HERE_xxxxxxxxx" }
+
+### Same token again → 409 auth.tokenUsed (expired → 410 auth.tokenExpired)
+POST {{api}}/auth/verify-email
+Content-Type: application/json
+
+{ "token": "PASTE_THE_43_CHARACTER_TOKEN_HERE_xxxxxxxxx" }
+
+### Resend the confirmation email → always 204 (nothing is sent within 60 s of the last email)
+POST {{api}}/auth/verify-email/resend
+Content-Type: application/json
+
+{ "email": "founder@example.com" }

@@ -1,8 +1,9 @@
 import { CAMEROON_PHONE_PATTERN, normaliseCameroonPhone } from '@vb/shared-util';
 import { LOCALES, type Locale, MEMBER_ROLES, type MemberRole, type SignUpRequest } from '@vb/shared-types';
 import { Transform } from 'class-transformer';
-import { IsDefined, IsEmail, IsIn, IsString, Matches, MaxLength, MinLength } from 'class-validator';
+import { IsDefined, IsIn, IsString, Matches, MaxLength, MinLength } from 'class-validator';
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from '../password-policy';
+import { EmailField } from './email-field';
 import { IsNotCommonPassword } from './is-not-common-password';
 
 /** Empty strings count as missing, so they report `required`. */
@@ -13,11 +14,6 @@ function blankToUndefined(value: unknown): unknown {
 function trimAndCollapse({ value }: { value: unknown }): unknown {
   const v = blankToUndefined(value);
   return typeof v === 'string' ? v.trim().replace(/\s+/g, ' ') : v;
-}
-
-function trimAndLowercase({ value }: { value: unknown }): unknown {
-  const v = blankToUndefined(value);
-  return typeof v === 'string' ? v.trim().toLowerCase() : v;
 }
 
 /** A number that cannot be normalised is kept as typed, so the pattern check reports `invalid`. */
@@ -38,11 +34,7 @@ export class SignUpDto implements SignUpRequest {
   @MaxLength(120)
   readonly fullName!: string;
 
-  @Transform(trimAndLowercase)
-  @IsDefined()
-  @IsString()
-  @MaxLength(254)
-  @IsEmail()
+  @EmailField()
   readonly email!: string;
 
   @Transform(toE164)

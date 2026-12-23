@@ -32,6 +32,7 @@ model User {
   updatedAt       DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
   founderProfile  FounderProfile?
   investorProfile InvestorProfile?
+  emailTokens     EmailToken[]
 
   @@map("users")
 }
@@ -54,4 +55,26 @@ model InvestorProfile {
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   @@map("investor_profiles")
+}
+
+/// What an email token is for. reset_password arrives with password reset (Unit 06).
+enum EmailTokenPurpose {
+  verify_email
+
+  @@map("email_token_purpose")
+}
+
+/// Single-use links sent by email. Only the sha256 of the token is stored.
+model EmailToken {
+  id        String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String            @map("user_id") @db.Uuid
+  user      User              @relation(fields: [userId], references: [id], onDelete: Restrict)
+  purpose   EmailTokenPurpose
+  tokenHash String            @unique @map("token_hash")
+  expiresAt DateTime          @map("expires_at") @db.Timestamptz(6)
+  usedAt    DateTime?         @map("used_at") @db.Timestamptz(6)
+  createdAt DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([userId, purpose, createdAt])
+  @@map("email_tokens")
 }

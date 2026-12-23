@@ -1,6 +1,7 @@
 # Local development services. Values here are for local development only.
 # PostgreSQL is published on 5433 because this machine already runs its own PostgreSQL on 5432.
-# Redis, MinIO and Mailpit are added by the units that first use them.
+# Redis and Mailpit are published on 127.0.0.1 only (Redis has no password).
+# MinIO is added by the unit that first uses it.
 name: venturebridge
 
 services:
@@ -21,6 +22,26 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+
+  redis:
+    image: redis:7.4-alpine
+    container_name: vb-redis
+    # BullMQ queues only. Nothing here must survive, so there is no volume.
+    ports:
+      - '127.0.0.1:6379:6379'
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    container_name: vb-mailpit
+    # Catches every email the API sends. Inbox: http://localhost:8025
+    ports:
+      - '127.0.0.1:1025:1025'
+      - '127.0.0.1:8025:8025'
 
 volumes:
   vb-postgres-data:

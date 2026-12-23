@@ -491,8 +491,10 @@ The API reads these only through `AppConfig`. The front ends have **no secrets**
 | `LOG_LEVEL` | api | `debug` \| `log` \| `warn` \| `error` |
 | `DATABASE_URL` | api, prisma | PostgreSQL connection string. Locally `postgresql://venturebridge:venturebridge@localhost:5433/venturebridge?schema=public` (Docker). |
 | `TEST_DATABASE_URL` | api e2e tests only | Optional. Defaults to the `venturebridge_test` database in Docker. Not read by `AppConfig`. |
-| `REDIS_URL` | api (BullMQ, throttler) | |
-| `WEB_APP_ORIGIN` | api (Origin check, email links) | e.g. `https://app.<domain>` |
+| `TEST_REDIS_URL` | api e2e tests only | Optional. Defaults to `redis://localhost:6379/1`, so tests never share the development queue. |
+| `MAILPIT_API_URL` | api e2e tests only | Optional. Defaults to `http://localhost:8025`. |
+| `REDIS_URL` | api (BullMQ, throttler) | Locally `redis://localhost:6379/0` (Docker). |
+| `WEB_APP_ORIGIN` | api (Origin check, email links) | e.g. `https://app.<domain>`. Scheme and host only, no trailing slash (validated). Locally `http://localhost:4200`. |
 | `ADMIN_APP_ORIGIN` | api (Origin check) | e.g. `https://admin.<domain>` |
 | `S3_ENDPOINT` | api/documents | MinIO URL locally |
 | `S3_REGION` | api/documents | |
@@ -502,7 +504,7 @@ The API reads these only through `AppConfig`. The front ends have **no secrets**
 | `S3_BUCKET_IDENTITY` | api/documents | `vb-identity` |
 | `S3_BUCKET_APPLICATIONS` | api/documents | `vb-applications` |
 | `S3_BUCKET_FUNDS` | api/documents | `vb-funds` |
-| `EMAIL_TRANSPORT` | api/notifications | `smtp` (dev, Mailpit) or the chosen provider's name |
+| `EMAIL_TRANSPORT` | api/notifications | `smtp` (dev, Mailpit) or the chosen provider's name. Only `smtp` is accepted until a provider is chosen. |
 | `EMAIL_FROM` | api/notifications | e.g. `VentureBridge Global <no-reply@<domain>>` |
 | `SMTP_HOST`, `SMTP_PORT` | api/notifications | Dev only |
 | `EMAIL_PROVIDER_API_KEY` | api/notifications | Secret. Production only, once a provider is chosen. |
@@ -556,7 +558,8 @@ Approved packages. **Do not install anything else without adding it here first, 
 
 - `@nestjs/core`, `@nestjs/common`, `@nestjs/platform-express`, `@nestjs/testing`, `reflect-metadata`: framework. **Kept on NestJS 11:** NestJS 12 is ESM-only, and Jest can only load it on Node 24.9 or newer (this project runs Node 22).
 - `@nestjs/config`: environment loading for `AppConfig`
-- `@nestjs/bullmq`, `bullmq`: queues and jobs
+- `@nestjs/bullmq` (kept on 11.x: 12.x is ESM-only, like NestJS 12), `bullmq`: queues and jobs
+- `ioredis`: the Redis client BullMQ 6 needs installed alongside it. Never imported directly; the connection is built from `AppConfig.redisConnection`.
 - `@nestjs/schedule`: repeatable job scheduling
 - `@nestjs/throttler`, `@nest-lab/throttler-storage-redis`: rate limiting with Redis storage
 - `prisma`, `@prisma/client`: ORM and migrations, pinned to the same exact version (7.10.1)
@@ -565,7 +568,7 @@ Approved packages. **Do not install anything else without adding it here first, 
 - `class-validator`, `class-transformer`: DTO validation
 - `@aws-sdk/client-s3`, `@aws-sdk/s3-presigned-post`, `@aws-sdk/s3-request-presigner`: object storage
 - `helmet`, `cookie-parser`: HTTP security headers and cookies
-- `nodemailer`: SMTP transport for local email (Mailpit)
+- `nodemailer`: SMTP transport for local email (Mailpit). It ships its own types, so there is no `@types/nodemailer`.
 
 **Not allowed:**
 

@@ -1,15 +1,16 @@
 import type { INestApplication } from '@nestjs/common';
-import { Test } from '@nestjs/testing';
+import type { Queue } from 'bullmq';
 import type { App } from 'supertest/types';
 import request from 'supertest';
-import { AppModule } from '../src/app.module';
-import { configureApp } from '../src/configure-app';
-import { PrismaService } from '../src/prisma/prisma.service';
+import type { PrismaService } from '../src/prisma/prisma.service';
 import { validSignUp } from './factories/sign-up.factory';
+import { deleteTestEmails } from './support/mailpit';
+import { createTestApp, resetDatabase, waitForQueueIdle } from './support/test-app';
 
 describe('POST /api/auth/sign-up', () => {
   let app: INestApplication<App>;
   let prisma: PrismaService;
+  let emailQueue: Queue;
 
   const signUp = (body: unknown) =>
     request(app.getHttpServer())
@@ -17,19 +18,18 @@ describe('POST /api/auth/sign-up', () => {
       .send(body as object);
 
   beforeAll(async () => {
-    const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
-    app = moduleRef.createNestApplication({ logger: ['error'] });
-    configureApp(app);
-    await app.init();
-    prisma = app.get(PrismaService);
+    ({ app, prisma, emailQueue } = await createTestApp());
   });
 
   beforeEach(async () => {
-    await prisma.$executeRawUnsafe('TRUNCATE investor_profiles, founder_profiles, users CASCADE');
+    await waitForQueueIdle(emailQueue);
+    await resetDatabase(prisma);
   });
 
   afterAll(async () => {
+    await waitForQueueIdle(emailQueue);
     await app.close();
+    await deleteTestEmails();
   });
 
   it('creates a founder with a hashed password and a founder profile', async () => {
@@ -66,24 +66,24 @@ describe('POST /api/auth/sign-up', () => {
   it('normalises email, phone and name', async () => {
     const res = await signUp(
       validSignUp({
-        email: '  Marie@Example.COM ',
+        email: '  Marie@E2E.Example.COM ',
         phone: '00237 6 99 12 34 56',
         fullName: '  Test   Member  ',
       }),
     ).expect(201);
     expect(res.body.data).toMatchObject({
-      email: 'marie@example.com',
+      email: 'marie@e2e.example.com',
       phone: '+237699123456',
       fullName: 'Test Member',
     });
   });
 
   it('refuses an email already in use, whatever the case or role', async () => {
-    await signUp(validSignUp({ email: 'taken@example.com' })).expect(201);
+    await signUp(validSignUp({ email: 'taken@e2e.example.com' })).expect(201);
 
     for (const body of [
-      validSignUp({ email: 'taken@example.com' }),
-      validSignUp({ email: 'TAKEN@example.com', role: 'investor' }),
+      validSignUp({ email: 'taken@e2e.example.com' }),
+      validSignUp({ email: 'TAKEN@e2e.example.com', role: 'investor' }),
     ]) {
       const res = await signUp(body).expect(409);
       expect(res.body).toEqual({ error: { code: 'auth.emailTaken' } });
@@ -94,8 +94,8 @@ describe('POST /api/auth/sign-up', () => {
   it('lets only one of two simultaneous sign-ups with the same email through', async () => {
     const statuses = (
       await Promise.all([
-        signUp(validSignUp({ email: 'race@example.com' })),
-        signUp(validSignUp({ email: 'race@example.com', role: 'investor' })),
+        signUp(validSignUp({ email: 'race@e2e.example.com' })),
+        signUp(validSignUp({ email: 'race@e2e.example.com', role: 'investor' })),
       ])
     )
       .map((res) => res.status)

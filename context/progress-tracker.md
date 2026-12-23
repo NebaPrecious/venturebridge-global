@@ -5,7 +5,7 @@
 Update this file after every meaningful implementation change.
 
 **Last updated:** 2026-12-23
-**Overall status:** Unit 01 of 37 complete (Nx workspace and Welcome screen). `library-docs.md` and `ui-rules.md` are still templates.
+**Overall status:** Units 01–03 of 37 complete (workspace and Welcome screen, member sign-up API, email confirmation API). `library-docs.md` and `ui-rules.md` are still templates.
 
 ### How to update this file
 
@@ -25,7 +25,7 @@ Update this file after every meaningful implementation change.
 
 ## Current Goal
 
-- Unit 03: Email confirmation (API).
+- Unit 04: Sign-in and sessions (API).
 
 ## Context Files Status
 
@@ -45,6 +45,7 @@ Update this file after every meaningful implementation change.
 | `specs/spec-file-template.md` | Template for per-unit spec files (`specs/NN-<unit-name>.md`), as provided by the user. |
 | `specs/01-workspace-and-welcome-screen.md` | Unit 01 spec, with an *As built* section (2026-12-23). |
 | `specs/02-member-sign-up-api.md` | Unit 02 spec, with an *As built* section (2026-12-23). |
+| `specs/03-email-confirmation-api.md` | Unit 03 spec, with an *As built* section (2026-12-23). |
 
 ---
 
@@ -65,6 +66,13 @@ Update this file after every meaningful implementation change.
   - New `libs/shared/types` (`@vb/shared-types`) and `normaliseCameroonPhone` in `@vb/shared-util`.
   - Checks: lint, stylelint, tests (73 unit) and builds pass; `nx run api:e2e` 12/12; `curl` checks; no personal data in logs.
 
+- **2026-12-23: Unit 03, Email confirmation (API).** Spec: `specs/03-email-confirmation-api.md`.
+  - Redis and Mailpit in Docker (localhost only). BullMQ `email` queue with the `send-auth-email` job (payload `{ userId, purpose }`; the job creates the token). `EmailProvider` with `SmtpEmailProvider` → Mailpit.
+  - Migration `email_confirmation`: `email_tokens` (sha256 hash only, 24 h, single use, only the newest link works).
+  - `POST /api/auth/verify-email` (200, 404 `auth.tokenInvalid`, 409 `auth.tokenUsed`, 410 `auth.tokenExpired`) and `/verify-email/resend` (always 204, 60 s cooldown).
+  - Branded bilingual email from `libs/shared/i18n` (`email.*` keys), with a plain-text version. `Clock` in `src/common/clock.ts`.
+  - Checks: 87 unit tests, `nx run api:e2e` 22/22, lint, stylelint, builds, Prettier; the email checked in Mailpit; no personal data in logs.
+
 ## In Progress
 
 - None.
@@ -74,7 +82,7 @@ Update this file after every meaningful implementation change.
 1. Write `library-docs.md`: project usage patterns for Prisma, NestJS guards, BullMQ, the S3 presigned flows, Transloco, Ionic standalone and Ionicons.
 2. Rewrite `ui-rules.md` for Ionic, Angular and SCSS, consistent with `ui-context.md`.
    - **For each of steps 1–2:** once the file is written, add it to the reading list in the root `CLAUDE.md` in the same change. The user approved this on 2026-12-23.
-3. **Unit 03: Email confirmation (API).** Adds Redis and Mailpit to Docker. Start PostgreSQL first with `docker compose up -d postgres`.
+3. **Unit 04: Sign-in and sessions (API).**
 
 ## Blocked
 
@@ -93,6 +101,7 @@ Update this file after every meaningful implementation change.
 | The web app's initial bundle is 547.5 kB raw (145 kB transferred), over Angular's default 500 kB *warning* budget, so `nx build web` prints a warning. Ionic core is 156 kB of it. | Low | Open. User to choose: raise the warning budget to about 600 kB, or keep the warning as a reminder. |
 | The browser tab icon is still the Nx default `favicon.ico`. | Low | Open. Replace with the bridge mark when brand assets are made (no unit covers it yet). |
 | The common-password list (SecLists 10k) has only **51 entries of 10+ characters**, so with the 10-character minimum it blocks `qwertyuiop` or `1234567890` but not `password123` or `password1234`. | Medium | Open. User to choose: keep it, or switch to a list filtered to 10+ characters (e.g. from a larger SecLists file). |
+| Port 3000 is also used by another local project (Jangora API). When both run, start this API with `PORT=3001 npx nx serve api`. | Low | Open. Not a code issue. |
 | Docker group membership for the user's account applies only after logging out and back in. Until then, run Docker as `sg docker -c "docker compose up -d postgres"`. | Low | Open. Resolves itself at next login. |
 
 ---
@@ -143,6 +152,7 @@ Do not decide these in code. Ask the user.
 - **2026-12-23:** Styling uses SCSS with `--vb-*` CSS variables mapped onto Ionic's theme variables. No Tailwind.
 - **2026-12-23:** **One sign-in, both roles.** One `users` row per email; sign-up creates the chosen role's profile, and the other role is added later from Profile. Email is unique platform-wide.
 - **2026-12-23:** Local PostgreSQL (and later Redis, MinIO, Mailpit) runs in Docker. PostgreSQL is on host port 5433.
+- **2026-12-23:** Confirmation resend works by email address and always answers 204, with a 60-second cooldown per account. Only the newest confirmation link works. Emails are simple branded HTML plus plain text.
 - **2026-12-23:** Common passwords are checked against the SecLists `10k-most-common.txt` list, committed in `apps/api/src/auth/data/`.
 
 **Agent defaults written into the context files (not yet reviewed by the user, so change on request)**
@@ -166,6 +176,12 @@ Record here anything the agent assumed because the user said to proceed without 
 ---
 
 ## Session Notes
+
+**2026-12-23 (Unit 03)**
+- The user chose: resend by email address (always 204), a 60 s cooldown, only the newest link working, and a simple branded email.
+- Built Unit 03. `@nestjs/bullmq` stays on 11 (12 is ESM-only). BullMQ 6 needs `ioredis` installed alongside it.
+- Unit 02's commit (`d4b8aca`) was not on GitHub yet when Unit 03 started; the user is pushing it.
+- **Resume here:** Next Up 1–2, then Unit 04. Run `docker compose up -d` (or `sg docker -c "docker compose up -d"` until the next login) before `nx serve api` or `nx run api:e2e`.
 
 **2026-12-23 (Unit 02)**
 - The user chose one sign-in for both roles, Docker for the database, and the SecLists 10k password list. They installed Docker (`docker.io`, `docker-compose-v2`).

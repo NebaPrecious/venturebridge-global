@@ -43,6 +43,8 @@ All three share TypeScript types. No money, contracts or payment details exist a
 
 - Each service is added to `docker-compose.yml` by the unit that first uses it. Unit 02 added PostgreSQL 16 (container `vb-postgres`), published on host port **5433**, because the development machine already runs its own PostgreSQL on 5432.
 - An init script creates a second database, `venturebridge_test`, used only by the e2e tests (`nx run api:e2e`).
+- Unit 03 added Redis 7.4 (`vb-redis`, `127.0.0.1:6379`, no volume) and Mailpit (`vb-mailpit`, SMTP `127.0.0.1:1025`, inbox at http://localhost:8025). Both are published on localhost only. The e2e tests use Redis database 1 and send only to `@e2e.example.com`, deleting those messages afterwards.
+- BullMQ 6 needs `ioredis` installed alongside it. The connection comes from `AppConfig.redisConnection`, parsed from `REDIS_URL`, with the key prefix `vb`.
 - Prisma 7 needs the `@prisma/adapter-pg` driver adapter. The CLI reads `apps/api/prisma.config.ts`, and the client is generated into `apps/api/src/generated/prisma`, which is gitignored.
 
 ---
@@ -439,7 +441,7 @@ Repeatable sweep (every 5 min): re-enqueue rows still pending after 5 min (in ca
 - **Same-origin API.** Each front end reaches the API at its own `/api/*` path through a reverse proxy, so cookies stay first-party and no CORS credentials are needed. For state-changing requests, the API also rejects any `Origin` header that is not the expected host.
 - **Passwords.** Hashed with argon2id. Minimum 10 characters. Checked against a bundled list of common passwords. Never logged.
 - **Rate limits.** At most 5 failed sign-ins per account per 15 minutes, and 20 per IP per 15 minutes. Limits also apply to sign-up, resending the confirmation email and password reset requests.
-- **Email confirmation.** The link token is valid for 24 hours and works once. Until the email is confirmed, the only routes allowed are `verify-email`, `resend` and `sign-out`.
+- **Email confirmation.** The link token is valid for 24 hours and works once, and only the newest link works. Until the email is confirmed, the only routes allowed are `verify-email`, `resend` and `sign-out`. Resend takes `{ email }` (sign-up does not sign people in), always answers 204, and sends nothing within 60 s of the last link (decided 2026-12-23).
 - **Password reset.** The token is valid for 30 minutes and works once. A successful reset revokes all of that user's sessions.
 - **Sensitive changes.** Changing email, phone or password requires the current password in the same request. An email change sends a new confirmation to the new address and an alert to the old one.
 - **New device alert.** A long-lived random `vb_device` cookie is stored as `device_id_hash` on sessions. Signing in with a hash the user has never had before sends an email alert.
@@ -502,7 +504,7 @@ A staff member can hold several roles. `super_admin` does **not** automatically 
 | Queue / job | Trigger | What it does | Retries |
 | --- | --- | --- | --- |
 | `email` → `send-notification` | After a transaction that inserted a `notifications` row | Renders the template in the user's locale and sends it through `EmailProvider` | 5 attempts, exponential backoff starting at 30 s, then `email_status = failed` and an error log |
-| `email` → `send-auth-email` | Sign-up, resend, reset, new device, email change | Confirmation, reset and alert emails. These are not stored as in-app notifications. | Same |
+| `email` → `send-auth-email` | Sign-up, resend, reset, new device, email change | Confirmation, reset and alert emails. These are not stored as in-app notifications. **The payload is `{ userId, purpose }`: the job creates the link token itself** (only its sha256 is stored), so no token ever sits in Redis. Creating a token marks that user's earlier unused tokens of the same purpose as used. | Same |
 | `maintenance` → `email-outbox-sweep` | Every 5 min | Re-enqueues notifications still `pending` after 5 min | — |
 | `maintenance` → `meeting-reminders` | Hourly | Emails and notifies both sides ahead of a scheduled meeting. Timing default: 24 h before, editable in settings. | Via `email` queue |
 | `maintenance` → `abandoned-uploads` | Hourly | Deletes `pending_upload` documents older than 24 h and their objects | 3 |
