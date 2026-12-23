@@ -41,6 +41,10 @@ All three share TypeScript types. No money, contracts or payment details exist a
 
 `docker compose up` starts PostgreSQL, Redis, MinIO (S3-compatible storage) and Mailpit (catches outgoing email). Run each app with `nx serve web`, `nx serve admin` and `nx serve api`.
 
+- Each service is added to `docker-compose.yml` by the unit that first uses it. Unit 02 added PostgreSQL 16 (container `vb-postgres`), published on host port **5433**, because the development machine already runs its own PostgreSQL on 5432.
+- An init script creates a second database, `venturebridge_test`, used only by the e2e tests (`nx run api:e2e`).
+- Prisma 7 needs the `@prisma/adapter-pg` driver adapter. The CLI reads `apps/api/prisma.config.ts`, and the client is generated into `apps/api/src/generated/prisma`, which is gitignored.
+
 ---
 
 ## Folder Structure
@@ -152,11 +156,13 @@ All three share TypeScript types. No money, contracts or payment details exist a
 
 ### Database schema
 
+**Columns arrive just in time.** Each table and column is created by the first unit that uses it, so the live schema is a subset of this section until the build is finished. Unit 02 created `users` (without `identity_id`), and `founder_profiles` and `investor_profiles` with only `user_id` and timestamps.
+
 All tables have `id uuid` primary keys (except `audit_log` and `usage_events`, which use `bigint` identity) and `created_at timestamptz`. Mutable tables also have `updated_at timestamptz`. **Money amounts are `bigint` whole FCFA**, with no decimals and no currency column, because the launch market is FCFA only.
 
 #### Accounts and identity
 
-**`users`**: founder and investor sign-in.
+**`users`**: founder and investor sign-in. **One row per person and email, whatever roles they hold** (decided 2026-12-23): sign-up creates the profile for the chosen role, and the other role is added later from Profile.
 
 | Column | Type | Notes |
 | --- | --- | --- |
@@ -195,7 +201,7 @@ All tables have `id uuid` primary keys (except `audit_log` and `usage_events`, w
 | --- | --- | --- |
 | user_id | uuid | → `users`, unique |
 | identity_id | uuid null | → `identities`, **unique**, so each identity has at most one founder profile |
-| founder_type | enum `individual` \| `company` | |
+| founder_type | enum `individual` \| `company` null | Null until the founder chooses on Apply (Units 21–22). Nobody chooses it at sign-up. |
 
 **`investor_profiles`**
 
@@ -604,7 +610,6 @@ Rules the codebase must never violate. A change that breaks one of these is wron
 
 Do not settle these in code. Ask first.
 
-- Whether one person's founder and investor accounts share one sign-in (one `users` row with both profiles) or use two sign-ins (two `users` rows, same `identity_id`). The schema above supports both, but the sign-up and role-switch UI depends on the choice.
 - Whether an investor may send a new request on a listing after being declined, or after a `not_agreed` outcome.
 - Whether a rejected founder can apply again, or a rejected investor or identity verification can be resubmitted, and after how long. Until this is decided, `rejected` is final in every state machine.
 - What founders see on a request beyond "Verified investor" (preferred deal type, typical amount). This changes `toFounderRequestView`.

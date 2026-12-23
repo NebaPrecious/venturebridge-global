@@ -1,0 +1,57 @@
+// VentureBridge Global database schema. Tables arrive with the unit that first uses them
+// (see context/architecture.md → Database schema). Columns are snake_case; model fields are camelCase.
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Locale {
+  fr
+  en
+
+  @@map("locale")
+}
+
+/// Founder and investor sign-in. One row per person and email, whatever roles they hold.
+model User {
+  id              String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email           String           @unique @db.Citext
+  emailVerifiedAt DateTime?        @map("email_verified_at") @db.Timestamptz(6)
+  passwordHash    String           @map("password_hash")
+  fullName        String           @map("full_name")
+  phone           String
+  locale          Locale
+  disabledAt      DateTime?        @map("disabled_at") @db.Timestamptz(6)
+  createdAt       DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
+  founderProfile  FounderProfile?
+  investorProfile InvestorProfile?
+
+  @@map("users")
+}
+
+model FounderProfile {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String   @unique @map("user_id") @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@map("founder_profiles")
+}
+
+model InvestorProfile {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String   @unique @map("user_id") @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@map("investor_profiles")
+}

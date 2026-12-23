@@ -1,0 +1,39 @@
+# Hand-run requests for Unit 02. Start the API with `npx nx serve api` (Docker Postgres running).
+# Works with the VS Code REST Client extension, or copy each into curl.
+@api = http://localhost:3000/api
+
+### Founder sign-up → 201
+POST {{api}}/auth/sign-up
+Content-Type: application/json
+
+{ "role": "founder", "fullName": "Test Founder", "email": "founder@example.com", "phone": "+237 6 00 00 00 01", "password": "a long test passphrase", "locale": "fr" }
+
+### Investor sign-up → 201
+POST {{api}}/auth/sign-up
+Content-Type: application/json
+
+{ "role": "investor", "fullName": "Test Investor", "email": "investor@example.com", "phone": "00237600000002", "password": "another long passphrase", "locale": "en" }
+
+### Same email again → 409 auth.emailTaken
+POST {{api}}/auth/sign-up
+Content-Type: application/json
+
+{ "role": "investor", "fullName": "Test Founder", "email": "FOUNDER@example.com", "phone": "+237600000001", "password": "a long test passphrase", "locale": "fr" }
+
+### Short password → 400 tooShort
+POST {{api}}/auth/sign-up
+Content-Type: application/json
+
+{ "role": "founder", "fullName": "Test Short", "email": "short@example.com", "phone": "+237600000003", "password": "Zq9-xv", "locale": "fr" }
+
+### Common password → 400 common
+POST {{api}}/auth/sign-up
+Content-Type: application/json
+
+{ "role": "founder", "fullName": "Test Common", "email": "common@example.com", "phone": "+237600000004", "password": "qwertyuiop", "locale": "fr" }
+
+### Extra field → 400 notAllowed
+POST {{api}}/auth/sign-up
+Content-Type: application/json
+
+{ "role": "founder", "fullName": "Test Extra", "email": "extra@example.com", "phone": "+237600000005", "password": "a long test passphrase", "locale": "fr", "isAdmin": true }

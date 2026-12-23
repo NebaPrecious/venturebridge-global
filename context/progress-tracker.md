@@ -25,7 +25,7 @@ Update this file after every meaningful implementation change.
 
 ## Current Goal
 
-- Next build unit: Unit 02, Member sign-up (API). It needs Docker and the shared-or-separate sign-in decision first.
+- Unit 03: Email confirmation (API).
 
 ## Context Files Status
 
@@ -44,6 +44,7 @@ Update this file after every meaningful implementation change.
 | `ui-registry.md` | Template. Stays empty until the first component is built. |
 | `specs/spec-file-template.md` | Template for per-unit spec files (`specs/NN-<unit-name>.md`), as provided by the user. |
 | `specs/01-workspace-and-welcome-screen.md` | Unit 01 spec, with an *As built* section (2026-12-23). |
+| `specs/02-member-sign-up-api.md` | Unit 02 spec, with an *As built* section (2026-12-23). |
 
 ---
 
@@ -57,6 +58,13 @@ Update this file after every meaningful implementation change.
   - Main files: `libs/ui/src/styles/_tokens.scss`, `_type.scss`, `_fonts.scss`, `tokens.spec.ts`, `libs/ui/src/lib/logo/`, `libs/shared/util/src/lib/language.ts`, `libs/shared/i18n/src/lib/{en,fr}.json`, `apps/web/src/app/core/{theme,i18n}/`, `apps/web/src/app/welcome/`, `apps/web/src/theme/ionic.scss`, `apps/web/src/index.html`.
   - Checks: `nx run-many -t lint stylelint test build` passes (48 tests), `prettier --check .` passes, browser checks at 360 px and 1280 px in light and dark, EN and FR.
 
+- **2026-12-23: Unit 02, Member sign-up (API).** Spec: `specs/02-member-sign-up-api.md`.
+  - `apps/api` (NestJS 11, webpack build): typed `AppConfig` validated at startup, global `ValidationPipe` with field codes, `ApiExceptionFilter` building every `{ error }` body, `configureApp()` shared with the e2e tests.
+  - PostgreSQL 16 in Docker (`docker-compose.yml`, host port 5433, plus a `venturebridge_test` database). Prisma 7.10.1 with `@prisma/adapter-pg`; migration `member_sign_up` creates `users` (citext email), `founder_profiles`, `investor_profiles`.
+  - `POST /api/auth/sign-up`: one `users` row per email, with the chosen role's profile; argon2id; SecLists 10k common-password list; `409 auth.emailTaken` also on a simultaneous duplicate.
+  - New `libs/shared/types` (`@vb/shared-types`) and `normaliseCameroonPhone` in `@vb/shared-util`.
+  - Checks: lint, stylelint, tests (73 unit) and builds pass; `nx run api:e2e` 12/12; `curl` checks; no personal data in logs.
+
 ## In Progress
 
 - None.
@@ -66,7 +74,7 @@ Update this file after every meaningful implementation change.
 1. Write `library-docs.md`: project usage patterns for Prisma, NestJS guards, BullMQ, the S3 presigned flows, Transloco, Ionic standalone and Ionicons.
 2. Rewrite `ui-rules.md` for Ionic, Angular and SCSS, consistent with `ui-context.md`.
    - **For each of steps 1–2:** once the file is written, add it to the reading list in the root `CLAUDE.md` in the same change. The user approved this on 2026-12-23.
-3. **Unit 02: Member sign-up (API).** Needs Docker installed (it is not on this machine yet) and the decision on shared or separate sign-in.
+3. **Unit 03: Email confirmation (API).** Adds Redis and Mailpit to Docker. Start PostgreSQL first with `docker compose up -d postgres`.
 
 ## Blocked
 
@@ -84,6 +92,8 @@ Update this file after every meaningful implementation change.
 | In light mode the steel focus ring is **2.81:1** on the navy `inverse` panel (Welcome screen, later the admin sidebar), below the WCAG 3:1 minimum for focus indicators. Dark mode is 7.71:1, and on light surfaces 5.89:1. | Medium | Open. Needs a token decision from the user (for example a light ring, `inverse-foreground`, on `inverse` surfaces). Not changed without approval (`ui-context.md` invariant 10). |
 | The web app's initial bundle is 547.5 kB raw (145 kB transferred), over Angular's default 500 kB *warning* budget, so `nx build web` prints a warning. Ionic core is 156 kB of it. | Low | Open. User to choose: raise the warning budget to about 600 kB, or keep the warning as a reminder. |
 | The browser tab icon is still the Nx default `favicon.ico`. | Low | Open. Replace with the bridge mark when brand assets are made (no unit covers it yet). |
+| The common-password list (SecLists 10k) has only **51 entries of 10+ characters**, so with the 10-character minimum it blocks `qwertyuiop` or `1234567890` but not `password123` or `password1234`. | Medium | Open. User to choose: keep it, or switch to a list filtered to 10+ characters (e.g. from a larger SecLists file). |
+| Docker group membership for the user's account applies only after logging out and back in. Until then, run Docker as `sg docker -c "docker compose up -d postgres"`. | Low | Open. Resolves itself at next login. |
 
 ---
 
@@ -92,7 +102,6 @@ Update this file after every meaningful implementation change.
 Do not decide these in code. Ask the user.
 
 **Accounts and requests**
-- Do one person's founder and investor accounts share one sign-in, or use two separate sign-ins?
 - What does a founder see on a request beyond "Verified investor": preferred deal type and typical amount? (Spec recommends both, never the name.)
 - Do unanswered requests expire, and after how many days? (Spec recommends about 14.)
 - Is there a cap on open requests per investor?
@@ -132,6 +141,9 @@ Do not decide these in code. Ask the user.
 - **2026-12-23:** Look and feel is trusted and premium. Navy is primary, steel teal supports, and gold is used for the Screened and Verified marks only.
 - **2026-12-23:** Light and dark mode in version 1, following the system setting, with a toggle.
 - **2026-12-23:** Styling uses SCSS with `--vb-*` CSS variables mapped onto Ionic's theme variables. No Tailwind.
+- **2026-12-23:** **One sign-in, both roles.** One `users` row per email; sign-up creates the chosen role's profile, and the other role is added later from Profile. Email is unique platform-wide.
+- **2026-12-23:** Local PostgreSQL (and later Redis, MinIO, Mailpit) runs in Docker. PostgreSQL is on host port 5433.
+- **2026-12-23:** Common passwords are checked against the SecLists `10k-most-common.txt` list, committed in `apps/api/src/auth/data/`.
 
 **Agent defaults written into the context files (not yet reviewed by the user, so change on request)**
 - Transloco for runtime French and English switching. Ionicons for icons. Fraunces and Plus Jakarta Sans self-hosted with Fontsource.
@@ -154,6 +166,12 @@ Record here anything the agent assumed because the user said to proceed without 
 ---
 
 ## Session Notes
+
+**2026-12-23 (Unit 02)**
+- The user chose one sign-in for both roles, Docker for the database, and the SecLists 10k password list. They installed Docker (`docker.io`, `docker-compose-v2`).
+- Built Unit 02. NestJS stayed on 11 (12 needs Node 24.9+ for Jest). Prisma pinned to 7.10.1 with the pg driver adapter.
+- Found that the 10k list barely overlaps the 10-character minimum (Known Issues).
+- **Resume here:** Next Up 1–2, then Unit 03. Run `docker compose up -d postgres` before `nx serve api` or `nx run api:e2e`.
 
 **2026-12-23 (Unit 01)**
 - Wrote `specs/01-workspace-and-welcome-screen.md` after the user answered: first-visit language (phone language if FR or EN, else French), the French tagline, unwired buttons until Unit 05, and git (they will provide a remote URL).

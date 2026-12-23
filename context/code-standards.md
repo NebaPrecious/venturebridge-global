@@ -489,7 +489,8 @@ The API reads these only through `AppConfig`. The front ends have **no secrets**
 | `NODE_ENV` | api | `development` \| `test` \| `production` |
 | `PORT` | api | HTTP port |
 | `LOG_LEVEL` | api | `debug` \| `log` \| `warn` \| `error` |
-| `DATABASE_URL` | api, prisma | PostgreSQL connection string |
+| `DATABASE_URL` | api, prisma | PostgreSQL connection string. Locally `postgresql://venturebridge:venturebridge@localhost:5433/venturebridge?schema=public` (Docker). |
+| `TEST_DATABASE_URL` | api e2e tests only | Optional. Defaults to the `venturebridge_test` database in Docker. Not read by `AppConfig`. |
 | `REDIS_URL` | api (BullMQ, throttler) | |
 | `WEB_APP_ORIGIN` | api (Origin check, email links) | e.g. `https://app.<domain>` |
 | `ADMIN_APP_ORIGIN` | api (Origin check) | e.g. `https://admin.<domain>` |
@@ -537,7 +538,8 @@ Approved packages. **Do not install anything else without adding it here first, 
 - `nx`, `@nx/angular`, `@nx/nest`, `@nx/js`, `@nx/eslint`, `@nx/jest`, `@nx/playwright`: monorepo tooling
 - `typescript`, `eslint`, `typescript-eslint`, `@angular-eslint/*`, `prettier`: language and linting
 - `stylelint`, `stylelint-config-standard-scss`: SCSS linting, including `color-no-hex` outside `_tokens.scss`
-- `jest`, `ts-jest`, `@testing-library/angular`, `supertest`, `@playwright/test`: testing
+- `jest`, `ts-jest`, `@testing-library/angular`, `supertest`, `@types/supertest`, `@playwright/test`: testing
+- Added by the `@nx/nest` generator (tooling only, Unit 02): `@nx/node`, `@nx/webpack`, `@nestjs/schematics`, `webpack-cli`
 - Added by the Nx 24 generators (tooling only, Unit 01): `@nx/web`, `@nx/eslint-plugin`, `@eslint/js`, `angular-eslint`, `@typescript-eslint/utils`, `eslint-config-prettier`, `jest-preset-angular`, `jest-environment-jsdom`, `jest-environment-node`, `jest-util`, `@types/jest`, `@types/node`, `ts-node`, `@swc-node/register`, `@swc/core`, `@swc/helpers`, `@angular/build`, `@angular/cli`, `@angular/compiler-cli`, `@angular/language-service`, `@angular-devkit/core`, `@angular-devkit/schematics`, `@schematics/angular`, `tslib`
 
 **Front ends:**
@@ -552,12 +554,13 @@ Approved packages. **Do not install anything else without adding it here first, 
 
 **API:**
 
-- `@nestjs/core`, `@nestjs/common`, `@nestjs/platform-express`: framework
+- `@nestjs/core`, `@nestjs/common`, `@nestjs/platform-express`, `@nestjs/testing`, `reflect-metadata`: framework. **Kept on NestJS 11:** NestJS 12 is ESM-only, and Jest can only load it on Node 24.9 or newer (this project runs Node 22).
 - `@nestjs/config`: environment loading for `AppConfig`
 - `@nestjs/bullmq`, `bullmq`: queues and jobs
 - `@nestjs/schedule`: repeatable job scheduling
 - `@nestjs/throttler`, `@nest-lab/throttler-storage-redis`: rate limiting with Redis storage
-- `prisma`, `@prisma/client`: ORM and migrations
+- `prisma`, `@prisma/client`: ORM and migrations, pinned to the same exact version (7.10.1)
+- `@prisma/adapter-pg`, `pg`, `@types/pg`: the PostgreSQL driver adapter Prisma 7 requires
 - `argon2`: password hashing
 - `class-validator`, `class-transformer`: DTO validation
 - `@aws-sdk/client-s3`, `@aws-sdk/s3-presigned-post`, `@aws-sdk/s3-request-presigner`: object storage

@@ -56,3 +56,6 @@ Thumbs.db
 
 # Local Claude Code preview config
 .claude/launch.json
+
+# Prisma client generated from apps/api/prisma/schema.prisma
+apps/api/src/generated

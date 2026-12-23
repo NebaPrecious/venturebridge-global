@@ -1,0 +1,26 @@
+# Local development services. Values here are for local development only.
+# PostgreSQL is published on 5433 because this machine already runs its own PostgreSQL on 5432.
+# Redis, MinIO and Mailpit are added by the units that first use them.
+name: venturebridge
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: vb-postgres
+    environment:
+      POSTGRES_USER: venturebridge
+      POSTGRES_PASSWORD: venturebridge
+      POSTGRES_DB: venturebridge
+    ports:
+      - '5433:5432'
+    volumes:
+      - vb-postgres-data:/var/lib/postgresql/data
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U venturebridge -d venturebridge']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  vb-postgres-data:

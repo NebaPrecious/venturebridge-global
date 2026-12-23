@@ -25,7 +25,8 @@
     "paths": {
       "@vb/ui": ["./libs/ui/src/index.ts"],
       "@vb/shared-util": ["./libs/shared/util/src/index.ts"],
-      "@vb/shared-i18n": ["./libs/shared/i18n/src/index.ts"]
+      "@vb/shared-i18n": ["./libs/shared/i18n/src/index.ts"],
+      "@vb/shared-types": ["./libs/shared/types/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]
