@@ -1,6 +1,6 @@
 # Hand-run requests for Unit 02. Start the API with `npx nx serve api` (Docker Postgres running).
 # Works with the VS Code REST Client extension, or copy each into curl.
-@api = http://localhost:3000/api
+@api = http://localhost:3001/api
 
 ### Founder sign-up → 201
 POST {{api}}/auth/sign-up

@@ -14,47 +14,6 @@
   padding: env(safe-area-inset-top) var(--vb-space-4) calc(var(--vb-space-6) + env(safe-area-inset-bottom));
 }
 
-.language {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: var(--vb-space-1);
-  color: var(--vb-inverse-muted);
-
-  ion-icon {
-    font-size: 20px;
-  }
-}
-
-.language-option {
-  @include vb-type(label);
-
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0;
-  border: 0;
-  border-radius: var(--vb-radius-sm);
-  background: transparent;
-  color: var(--vb-inverse-muted);
-  cursor: pointer;
-  transition: color var(--vb-duration);
-
-  &[aria-pressed='true'] {
-    color: var(--vb-inverse-foreground);
-  }
-
-  &:focus-visible {
-    outline: none;
-    box-shadow: var(--vb-focus-ring);
-  }
-}
-
-.language-divider {
-  width: 1px;
-  height: 16px;
-  background: var(--vb-inverse-muted);
-}
-
 .brand {
   padding-top: var(--vb-space-12);
 }

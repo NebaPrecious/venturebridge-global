@@ -2,14 +2,154 @@
   "app": {
     "name": "VentureBridge Global"
   },
+  "common": {
+    "back": "Back",
+    "languageSwitch": "Choose language",
+    "languageEnglish": "English",
+    "languageFrench": "French",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "show": "Show",
+    "hide": "Hide",
+    "tryAgain": "Try again",
+    "signOut": "Sign out"
+  },
   "welcome": {
     "tagline": "Where promising ideas meet trusted investors.",
     "createAccount": "Create an account",
     "signIn": "Sign in",
-    "languageSwitch": "Choose language",
-    "languageEnglish": "English",
-    "languageFrench": "French",
     "logoLabel": "VentureBridge Global"
+  },
+  "auth": {
+    "signUp": {
+      "title": "Create your account",
+      "intro": "Tell us how you will use VentureBridge Global.",
+      "roleLabel": "I am",
+      "roleFounder": "I’m a founder",
+      "roleInvestor": "I’m an investor",
+      "fullName": "Full name",
+      "fullNameHint": "As written on your ID card",
+      "email": "Email",
+      "phone": "Phone number",
+      "phonePlaceholder": "+237 6 77 12 34 56",
+      "phoneHint": "Used by our team to arrange meetings. Not for signing in.",
+      "password": "Password",
+      "passwordHint": "At least 10 characters",
+      "confirmNotice": "We will email you a link to confirm your address.",
+      "submit": "Create account",
+      "haveAccount": "Already registered?",
+      "signInLink": "Sign in"
+    },
+    "signIn": {
+      "title": "Sign in",
+      "intro": "Welcome back.",
+      "email": "Email",
+      "password": "Password",
+      "submit": "Sign in",
+      "noAccount": "New to VentureBridge Global?",
+      "signUpLink": "Create an account"
+    },
+    "checkInbox": {
+      "eyebrow": "One more step",
+      "title": "Check your inbox",
+      "textWithEmail": "We sent a confirmation link to {{email}}. Open it to activate your account.",
+      "textWithoutEmail": "Enter the email address you signed up with and we will send a new confirmation link.",
+      "hint": "The link works for 24 hours. If you cannot find the email, check your spam folder.",
+      "email": "Email",
+      "resend": "Send the link again",
+      "send": "Send the link",
+      "cooldown": "Send again in {{seconds}} s",
+      "sent": "If this address has an account waiting for confirmation, a new link is on its way.",
+      "confirmedCheck": "I have confirmed my email",
+      "notYet": "Your email is not confirmed yet. Open the link in the email we sent.",
+      "alreadyConfirmed": "Already confirmed?",
+      "signInLink": "Sign in"
+    },
+    "confirmEmail": {
+      "loading": {
+        "title": "Confirming your email…"
+      },
+      "confirmed": {
+        "title": "Your email is confirmed",
+        "textSignedOut": "Your account is active. Sign in to continue.",
+        "textSignedIn": "Your account is active."
+      },
+      "used": {
+        "title": "This link was already used",
+        "text": "Your email is probably confirmed already. Sign in to continue."
+      },
+      "expired": {
+        "title": "This link has expired",
+        "text": "Links work for 24 hours. We can send you a new one."
+      },
+      "invalid": {
+        "title": "This link does not work",
+        "text": "It may be incomplete, or a newer link has replaced it. Use the latest email, or ask for a new link."
+      },
+      "signIn": "Sign in",
+      "continue": "Continue",
+      "email": "Email",
+      "resend": "Send a new link",
+      "sent": "If this address has an account waiting for confirmation, a new link is on its way."
+    },
+    "fieldErrors": {
+      "role": {
+        "required": "Choose founder or investor."
+      },
+      "fullName": {
+        "tooShort": "Enter your full name as written on your ID card."
+      },
+      "email": {
+        "invalid": "Enter a valid email address, like name@example.com."
+      },
+      "phone": {
+        "invalid": "Enter a Cameroonian number, like +237 6 77 12 34 56."
+      },
+      "password": {
+        "tooShort": "Use at least 10 characters.",
+        "common": "This password is too common. Choose another one."
+      }
+    }
+  },
+  "home": {
+    "title": "VentureBridge Global",
+    "roleFounder": "Founder",
+    "roleInvestor": "Investor",
+    "greeting": "Hello, {{name}}",
+    "text": "Your account is ready. The next steps will appear here soon."
+  },
+  "errors": {
+    "connection": "Not sent. Check your connection and try again.",
+    "generic": "Something went wrong. Please try again.",
+    "auth": {
+      "invalidCredentials": "The email or password is incorrect.",
+      "tooManyAttempts": "Too many attempts. Wait 15 minutes, then try again.",
+      "accountDisabled": "This account has been disabled. Contact the VentureBridge Global team.",
+      "emailTaken": "An account already uses this email. Sign in instead.",
+      "tokenInvalid": "This link does not work.",
+      "tokenUsed": "This link was already used.",
+      "tokenExpired": "This link has expired.",
+      "unauthenticated": "Please sign in to continue.",
+      "emailNotVerified": "Confirm your email address to continue."
+    },
+    "request": {
+      "rateLimited": "Too many requests. Wait a while, then try again.",
+      "originNotAllowed": "This request was blocked. Reload the page and try again."
+    },
+    "validation": {
+      "failed": "Check the highlighted fields."
+    },
+    "server": {
+      "unexpected": "Something went wrong on our side. Please try again."
+    },
+    "field": {
+      "required": "This field is required.",
+      "invalid": "Check this value.",
+      "tooShort": "This is too short.",
+      "tooLong": "This is too long.",
+      "common": "This is too common. Choose another one.",
+      "notAllowed": "This field is not allowed."
+    }
   },
   "email": {
     "common": {

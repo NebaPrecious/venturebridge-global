@@ -25,6 +25,20 @@ const eslintConfig = [
           style: 'kebab-case',
         },
       ],
+      // The package root re-exports every component wrapper from one file: importing anything from it puts every
+      // Ionic component used anywhere into the first screen's bundle. See core/ionic/provide-ionic.ts.
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: '@ionic/angular',
+              message:
+                "Import Ionic components from their own entry point (e.g. '@ionic/angular/ion-button'); use provideIonic() from core/ionic.",
+            },
+          ],
+        },
+      ],
     },
   },
   // Template accessibility rules (labels, alt text, keyboard access, valid ARIA).

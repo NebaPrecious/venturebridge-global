@@ -50,7 +50,7 @@ These are the implementation rules for the whole Nx monorepo: `apps/web`, `apps/
 
 - **Prettier:** `printWidth: 110`, `singleQuote: true`, `trailingComma: 'all'`, `semi: true`. Run on save and in CI.
 - **ESLint:**
-  - `@nx/eslint-plugin` with `@nx/enforce-module-boundaries`. Tags: `type:app`, `type:ui`, `type:shared`, plus `scope:web`, `scope:admin`, `scope:api`.
+  - `@nx/eslint-plugin` with `@nx/enforce-module-boundaries`. Tags: `type:app`, `type:ui`, `type:shared`, `type:e2e`, plus `scope:web`, `scope:admin`, `scope:api`. `type:e2e` projects (Playwright) may depend on `type:shared` only.
   - `typescript-eslint` `strict-type-checked`.
   - `@angular-eslint` recommended + template accessibility rules.
 - CI runs `nx affected -t lint test build`. A warning is treated as an error.
@@ -182,9 +182,11 @@ export class RequestCardComponent {
 - **Every async action shows four states:** idle, loading (button disabled with a spinner, so a double tap cannot fire twice), success and error. The *Error Handling* section says what each error shows.
 - **No direct DOM access** (`document.querySelector`, `ElementRef.nativeElement` mutation). Use bindings, or Angular CDK if unavoidable.
 - **No business rules in templates.** Derive values in `computed()` and keep templates to binding and display.
+- **HTTP:** pages call relative `/api/...` URLs through a data-access service. In development, `apps/web/proxy.conf.json` forwards `/api` to the API on port 3001, so the session cookie is same-origin, as in production. `apiInterceptor` sends cookies, times out after 30 s and turns every failure into an `ApiError` (`toApiError`): offline, a timeout, or a 502/503/504 without the API's error body counts as a connection error.
 - **Routing guards** (`email-verified.guard.ts`, `founder.guard.ts`, `verified-investor.guard.ts`, `staff-role.guard.ts`) only redirect, for user experience. The API enforces access anyway (architecture invariant 4).
 - **Ionic (web app only):**
-  - Import components from `@ionic/angular` (Ionic 9: the package root is the standalone build).
+  - Import each component from its own entry point: `import { IonButton } from '@ionic/angular/ion-button'`. Never from the `@ionic/angular` root (ESLint `no-restricted-imports`): it re-exports every component wrapper from one file, so a single root import puts every Ionic component used anywhere into the first screen's bundle (+285 kB in Unit 05).
+  - Ionic is set up with `provideIonic()` from `apps/web/src/app/core/ionic/` (Ionic's `provideIonicAngular` without the root import). Add `ModalController` and `PopoverController` there when the first modal or popover arrives.
   - Use `ion-router-outlet`, `ion-tabs` for the bottom tab bar, `ion-header`/`ion-toolbar` for the top app bar, and `ion-content` for every page.
   - Do not use Capacitor plugins in version 1, which is web only.
 - **The admin app does not use Ionic.** It uses plain Angular with `libs/ui` components and Angular CDK (for example tables and overlays).
@@ -457,9 +459,11 @@ Add new routes to this table in the same change that creates them.
 | API integration (e2e) | Jest + Supertest, real PostgreSQL in Docker | Each route: success, 401, 403 (wrong level/role), 404 (someone else's record) and key 409/422 cases. Invariant tests: no contact fields in founder or investor responses, no document URLs for investors, self-request refused, reviewer-conflict refused, audit row written for document views and decisions. |
 | Angular unit | Jest + Angular Testing Library | Pages: loading, empty, error and success states. Form validation messages. Pipes and formatters. |
 | Shared util | Jest | `formatFcfa`, `fcfaToNumber`, phone normalisation, date formatting in both locales. |
-| End-to-end | Playwright, mobile viewport 360×740, Chromium | Founder onboarding to approval, investor onboarding to approval, request to accept to meeting to outcome to listing closed, language switch, upload interrupted and resumed. |
+| End-to-end | Playwright, mobile viewport 360×740, the installed Google Chrome (`channel: 'chrome'`; no browser download) | Founder onboarding to approval, investor onboarding to approval, request to accept to meeting to outcome to listing closed, language switch, upload interrupted and resumed. |
 
 - Tests use factories in `apps/api/test/factories/`, never hand-built objects copied between tests.
+- Web page tests use TestBed with the helpers in `apps/web/src/testing/` (`renderPage`, `aMember`, the HTTP helpers): real translations, real Ionic components and `HttpTestingController`.
+- **`web-e2e`** starts its own API on port 3002 (test database, Redis database 2) and web app on port 4300 (`nx serve web --configuration=e2e`, proxied to 3002), so it never touches the development servers. It signs up with `@e2e.example.com` addresses and deletes their emails from Mailpit afterwards. `api:e2e` and `web-e2e` both use the test database: never run them at the same time.
 - No test touches a real email provider or real storage. Use Mailpit and MinIO in Docker, or fakes.
 - A bug fix includes a test that fails without the fix.
 
@@ -492,12 +496,13 @@ The API reads these only through `AppConfig`. The front ends have **no secrets**
 | Variable | Used in | Notes |
 | --- | --- | --- |
 | `NODE_ENV` | api | `development` \| `test` \| `production` |
-| `PORT` | api | HTTP port |
+| `PORT` | api | HTTP port. Locally `3001`; the web dev server proxies `/api` to it. |
 | `LOG_LEVEL` | api | `debug` \| `log` \| `warn` \| `error` |
 | `DATABASE_URL` | api, prisma | PostgreSQL connection string. Locally `postgresql://venturebridge:venturebridge@localhost:5433/venturebridge?schema=public` (Docker). |
-| `TEST_DATABASE_URL` | api e2e tests only | Optional. Defaults to the `venturebridge_test` database in Docker. Not read by `AppConfig`. |
+| `TEST_DATABASE_URL` | api and web e2e tests only | Optional. Defaults to the `venturebridge_test` database in Docker. Not read by `AppConfig`. |
 | `TEST_REDIS_URL` | api e2e tests only | Optional. Defaults to `redis://localhost:6379/1`, so tests never share the development queue. |
-| `MAILPIT_API_URL` | api e2e tests only | Optional. Defaults to `http://localhost:8025`. |
+| `TEST_E2E_REDIS_URL` | web e2e tests only | Optional. Defaults to `redis://localhost:6379/2`; the run empties this database first. |
+| `MAILPIT_API_URL` | api and web e2e tests only | Optional. Defaults to `http://localhost:8025`. |
 | `REDIS_URL` | api (BullMQ, throttler) | Locally `redis://localhost:6379/0` (Docker). |
 | `WEB_APP_ORIGIN` | api (Origin check, email links) | e.g. `https://app.<domain>`. Scheme and host only, no trailing slash (validated). Locally `http://localhost:4200`. |
 | `ADMIN_APP_ORIGIN` | api (Origin check) | e.g. `https://admin.<domain>` |

@@ -6,11 +6,13 @@ import {
   provideBrowserGlobalErrorListeners,
   provideZoneChangeDetection,
 } from '@angular/core';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
-import { provideIonicAngular } from '@ionic/angular';
 import { provideTransloco, provideTranslocoMissingHandler } from '@jsverse/transloco';
 import { APP_LANGUAGES } from '@vb/shared-util';
 import { appRoutes } from './app.routes';
+import { apiInterceptor } from './core/http/api.interceptor';
+import { provideIonic } from './core/ionic/provide-ionic';
 import { BundledTranslocoLoader } from './core/i18n/bundled-transloco-loader';
 import { LanguageService } from './core/i18n/language.service';
 import { StrictMissingHandler } from './core/i18n/strict-missing-handler';
@@ -21,8 +23,10 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     provideZoneChangeDetection({ eventCoalescing: true }),
     provideRouter(appRoutes),
+    // XHR backend (the default): upload progress in Unit 14 needs it.
+    provideHttpClient(withInterceptors([apiInterceptor])),
     // Material Design mode on every phone, so there is one look to design and test.
-    provideIonicAngular({ mode: 'md' }),
+    provideIonic({ mode: 'md' }),
     provideTransloco({
       config: {
         availableLangs: [...APP_LANGUAGES],

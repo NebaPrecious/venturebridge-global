@@ -20,6 +20,8 @@ const eslintConfig = [
             { sourceTag: 'type:app', onlyDependOnLibsWithTags: ['type:ui', 'type:shared'] },
             { sourceTag: 'type:ui', onlyDependOnLibsWithTags: ['type:ui', 'type:shared'] },
             { sourceTag: 'type:shared', onlyDependOnLibsWithTags: ['type:shared'] },
+            // End-to-end tests drive the apps through the browser; they may only share plain helpers.
+            { sourceTag: 'type:e2e', onlyDependOnLibsWithTags: ['type:shared'] },
           ],
         },
       ],

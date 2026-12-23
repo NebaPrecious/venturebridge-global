@@ -1,0 +1,87 @@
+<vb-app-bar [backHref]="isSignedIn() ? null : '/welcome'" />
+
+<ion-content>
+  <div class="vb-page">
+    <div class="vb-page-intro">
+      <p class="vb-eyebrow">{{ 'auth.checkInbox.eyebrow' | transloco }}</p>
+      <h1 class="vb-page-heading">{{ 'auth.checkInbox.title' | transloco }}</h1>
+    </div>
+
+    @if (knownEmail(); as email) {
+    <p class="vb-body">{{ 'auth.checkInbox.textWithEmail' | transloco: { email } }}</p>
+    <p class="vb-caption">{{ 'auth.checkInbox.hint' | transloco }}</p>
+    } @else {
+    <p class="vb-body">{{ 'auth.checkInbox.textWithoutEmail' | transloco }}</p>
+    <form [formGroup]="emailForm" (ngSubmit)="resend()" novalidate>
+      <ion-input
+        class="vb-input"
+        formControlName="email"
+        type="email"
+        inputmode="email"
+        enterkeyhint="send"
+        fill="outline"
+        labelPlacement="stacked"
+        autocomplete="email"
+        [label]="'auth.checkInbox.email' | transloco"
+        [errorText]="(emailControl.errors | fieldErrorKey: 'email') ?? 'errors.field.invalid' | transloco"
+      />
+    </form>
+    } @if (notice(); as n) {
+    <vb-notice [tone]="n.tone">
+      {{ n.key | transloco }} @if (n.retry) {
+      <ion-button vbNoticeAction class="vb-button vb-button-ghost" size="small" (click)="retry(n.retry)">
+        {{ 'common.tryAgain' | transloco }}
+      </ion-button>
+      }
+    </vb-notice>
+    }
+
+    <div class="vb-actions">
+      <ion-button
+        class="vb-button vb-button-secondary"
+        expand="block"
+        [disabled]="busy() !== null || cooldown() > 0"
+        [attr.aria-busy]="busy() === 'resend'"
+        (click)="resend()"
+      >
+        @if (busy() === 'resend') {
+        <ion-spinner name="crescent" [attr.aria-label]="'auth.checkInbox.resend' | transloco" />
+        } @else if (cooldown() > 0) { {{ 'auth.checkInbox.cooldown' | transloco: { seconds: cooldown() } }} }
+        @else if (knownEmail()) { {{ 'auth.checkInbox.resend' | transloco }} } @else { {{
+        'auth.checkInbox.send' | transloco }} }
+      </ion-button>
+
+      @if (isSignedIn()) {
+      <ion-button
+        class="vb-button vb-button-secondary"
+        expand="block"
+        [disabled]="busy() !== null"
+        [attr.aria-busy]="busy() === 'refresh'"
+        (click)="checkConfirmed()"
+      >
+        @if (busy() === 'refresh') {
+        <ion-spinner name="crescent" [attr.aria-label]="'auth.checkInbox.confirmedCheck' | transloco" />
+        } @else { {{ 'auth.checkInbox.confirmedCheck' | transloco }} }
+      </ion-button>
+      <ion-button
+        class="vb-button vb-button-ghost"
+        expand="block"
+        [disabled]="busy() !== null"
+        [attr.aria-busy]="busy() === 'signOut'"
+        (click)="signOut()"
+      >
+        @if (busy() === 'signOut') {
+        <ion-spinner name="crescent" [attr.aria-label]="'common.signOut' | transloco" />
+        } @else { {{ 'common.signOut' | transloco }} }
+      </ion-button>
+      }
+    </div>
+
+    @if (!isSignedIn()) {
+    <p class="vb-link-line">
+      {{ 'auth.checkInbox.alreadyConfirmed' | transloco }}
+      <a routerLink="/sign-in">{{ 'auth.checkInbox.signInLink' | transloco }}</a>
+    </p>
+    }
+  </div>
+</ion-content>

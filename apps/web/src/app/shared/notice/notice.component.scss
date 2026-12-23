@@ -1,0 +1,50 @@
+@use 'type' as *;
+
+:host {
+  @include vb-type(body-small);
+
+  display: flex;
+  gap: var(--vb-space-3);
+  align-items: flex-start;
+  padding: var(--vb-space-3) var(--vb-space-4);
+  border-radius: var(--vb-radius-md);
+}
+
+:host(.notice-info) {
+  background: var(--vb-info-light);
+  color: var(--vb-info-foreground);
+}
+
+:host(.notice-success) {
+  background: var(--vb-success-light);
+  color: var(--vb-success-foreground);
+}
+
+:host(.notice-warning) {
+  background: var(--vb-warning-light);
+  color: var(--vb-warning-foreground);
+}
+
+:host(.notice-error) {
+  background: var(--vb-error-light);
+  color: var(--vb-error-foreground);
+}
+
+:host(.notice-neutral) {
+  background: var(--vb-neutral-light);
+  color: var(--vb-neutral-foreground);
+}
+
+.notice-icon {
+  flex: none;
+  font-size: 20px;
+}
+
+.notice-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--vb-space-2);
+  align-items: flex-start;
+  min-width: 0;
+}

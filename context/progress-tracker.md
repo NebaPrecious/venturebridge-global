@@ -5,7 +5,7 @@
 Update this file after every meaningful implementation change.
 
 **Last updated:** 2026-12-23
-**Overall status:** Units 01–03 of 37 complete (workspace and Welcome screen, member sign-up API, email confirmation API). `library-docs.md` and `ui-rules.md` are still templates.
+**Overall status:** Units 01–05 of 37 complete (workspace and Welcome screen, member sign-up API, email confirmation API, sign-in and sessions API, the sign-up, confirm and sign-in screens). `library-docs.md` and `ui-rules.md` are still templates.
 
 ### How to update this file
 
@@ -25,7 +25,7 @@ Update this file after every meaningful implementation change.
 
 ## Current Goal
 
-- Next Up 1–2, then Unit 05: Sign-up, confirm and sign-in screens (Web).
+- Next Up 1–2 (`library-docs.md`, `ui-rules.md`), then Unit 06: Password reset and account security (API).
 
 ## Context Files Status
 
@@ -41,12 +41,13 @@ Update this file after every meaningful implementation change.
 | `build-plan.md` | Unfilled template, kept on purpose by the user (2026-12-23). **The real plan is `specs/00-build-plan.md`.** |
 | `library-docs.md` | **Template, not filled** |
 | `ui-rules.md` | **Template, not filled.** It is still written for Tailwind and Next.js, so rewrite it for Ionic, Angular and SCSS. |
-| `ui-registry.md` | Template. Stays empty until the first component is built. |
+| `ui-registry.md` | In use (2026-12-23): `vb-logo`, Welcome patterns, and Unit 05's language switch, app bar, notice and form classes. |
 | `specs/spec-file-template.md` | Template for per-unit spec files (`specs/NN-<unit-name>.md`), as provided by the user. |
 | `specs/01-workspace-and-welcome-screen.md` | Unit 01 spec, with an *As built* section (2026-12-23). |
 | `specs/02-member-sign-up-api.md` | Unit 02 spec, with an *As built* section (2026-12-23). |
 | `specs/03-email-confirmation-api.md` | Unit 03 spec, with an *As built* section (2026-12-23). |
 | `specs/04-sign-in-and-sessions-api.md` | Unit 04 spec, with an *As built* section (2026-12-23). |
+| `specs/05-sign-up-confirm-sign-in-screens-web.md` | Unit 05 spec, with an *As built* section (2026-12-23). |
 
 ---
 
@@ -82,16 +83,23 @@ Update this file after every meaningful implementation change.
   - New-device alert email (not on the first sign-in), time in Cameroon time via `formatDateTime` in `@vb/shared-util`. Job payload is now `{ kind, userId, sessionId? }`.
   - Checks: 101 unit tests, `nx run api:e2e` 38/38, lint, stylelint, builds, Prettier; curl checks; no personal data in logs or Redis keys.
 
+- **2026-12-23: Unit 05, Sign-up, confirm and sign-in screens (Web).** Spec: `specs/05-sign-up-confirm-sign-in-screens-web.md`.
+  - API on port 3001; `nx serve web` proxies `/api` to it (`apps/web/proxy.conf.json`). `apiInterceptor` (cookies, 30 s timeout, `ApiError`, 401 → sign-in, 403 `auth.emailNotVerified` → `/verify-email`), `SessionStore` (signals, `GET /api/me` once), route guards, `vb.pendingEmail` in `sessionStorage`.
+  - Screens in `apps/web/src/app/auth/pages/`: Create account, Check your inbox, Confirm email (`/verify-email?token=…`), Sign in; Home placeholder (greeting, Sign out). Shared `vb-app-bar`, `vb-language-switch`, `vb-notice` in `apps/web/src/app/shared/`; form classes in `apps/web/src/theme/forms.scss`; strings in both languages.
+  - Ionic components are imported from their own entry points with `provideIonic()` (ESLint enforces it): the initial bundle is 504.8 kB, down from 547.5 kB.
+  - New `apps/web-e2e` (Playwright on the installed Chrome, `type:e2e`): its own API on 3002 and web app on 4300, test database, Redis database 2.
+  - Checks: 235 unit tests (web 142), `nx run api:e2e` 38/38, `nx run web-e2e:e2e` 3/3 four runs in a row, lint, stylelint, builds, Prettier; browser checks at 360 px in light and dark, FR and EN.
+
 ## In Progress
 
-- None.
+- Nothing.
 
 ## Next Up
 
 1. Write `library-docs.md`: project usage patterns for Prisma, NestJS guards, BullMQ, the S3 presigned flows, Transloco, Ionic standalone and Ionicons.
 2. Rewrite `ui-rules.md` for Ionic, Angular and SCSS, consistent with `ui-context.md`.
    - **For each of steps 1–2:** once the file is written, add it to the reading list in the root `CLAUDE.md` in the same change. The user approved this on 2026-12-23.
-3. **Unit 05: Sign-up, confirm and sign-in screens (Web).**
+3. **Unit 06: Password reset and account security (API).**
 
 ## Blocked
 
@@ -107,10 +115,10 @@ Update this file after every meaningful implementation change.
 | `ai-workflow-rules.md` and `code-standards.md` refer to `build-plan.md`, which is still an unfilled template. The plan the agent should follow is `specs/00-build-plan.md`. | Medium | Open. Kept by the user's choice. Read `specs/00-build-plan.md` for build order. |
 | Plus Jakarta Sans tabular figures (`tnum`). | Low | **Resolved 2026-12-23:** checked in the browser, digits are equal width with `tnum`. |
 | In light mode the steel focus ring is **2.81:1** on the navy `inverse` panel (Welcome screen, later the admin sidebar), below the WCAG 3:1 minimum for focus indicators. Dark mode is 7.71:1, and on light surfaces 5.89:1. | Medium | Open. Needs a token decision from the user (for example a light ring, `inverse-foreground`, on `inverse` surfaces). Not changed without approval (`ui-context.md` invariant 10). |
-| The web app's initial bundle is 547.5 kB raw (145 kB transferred), over Angular's default 500 kB *warning* budget, so `nx build web` prints a warning. Ionic core is 156 kB of it. | Low | Open. User to choose: raise the warning budget to about 600 kB, or keep the warning as a reminder. |
+| The web app's initial bundle is 504.8 kB raw (139 kB transferred), just over Angular's default 500 kB *warning* budget, so `nx build web` prints a warning. Unit 05 brought it down from 547.5 kB by importing Ionic components from their own entry points. | Low | Open. User to choose: raise the warning budget, or keep the warning as a reminder. |
 | The browser tab icon is still the Nx default `favicon.ico`. | Low | Open. Replace with the bridge mark when brand assets are made (no unit covers it yet). |
 | The common-password list (SecLists 10k) has only **51 entries of 10+ characters**, so with the 10-character minimum it blocks `qwertyuiop` or `1234567890` but not `password123` or `password1234`. | Medium | Open. User to choose: keep it, or switch to a list filtered to 10+ characters (e.g. from a larger SecLists file). |
-| Port 3000 is also used by another local project (Jangora API). When both run, start this API with `PORT=3001 npx nx serve api`. | Low | Open. Not a code issue. |
+| Port 3000 is also used by another local project (Jangora API). | Low | **Resolved 2026-12-23 (Unit 05):** this API now runs on 3001 (`.env.example`, the dev proxy and `auth.http`). |
 | Docker group membership for the user's account applies only after logging out and back in. Until then, run Docker as `sg docker -c "docker compose up -d postgres"`. | Low | Open. Resolves itself at next login. |
 
 ---
@@ -162,6 +170,7 @@ Do not decide these in code. Ask the user.
 - **2026-12-23:** **One sign-in, both roles.** One `users` row per email; sign-up creates the chosen role's profile, and the other role is added later from Profile. Email is unique platform-wide.
 - **2026-12-23:** Local PostgreSQL (and later Redis, MinIO, Mailpit) runs in Docker. PostgreSQL is on host port 5433.
 - **2026-12-23:** Confirmation resend works by email address and always answers 204, with a 60-second cooldown per account. Only the newest confirmation link works. Emails are simple branded HTML plus plain text.
+- **2026-12-23:** Playwright runs on the installed Google Chrome (no browser download). The local API port is 3001. The home placeholder shows a greeting and Sign out. Opening the confirmation link while signed out shows a "confirmed" screen with a Sign in button.
 - **2026-12-23:** Sign-up and resend are limited to 10 requests per hour per IP each. No new-device alert on an account's first sign-in. Every signed-in route needs a confirmed email unless marked `@AllowUnverifiedEmail()`. Writes without an `Origin` header are allowed; a wrong `Origin` is refused.
 - **2026-12-23:** Common passwords are checked against the SecLists `10k-most-common.txt` list, committed in `apps/api/src/auth/data/`.
 
@@ -187,6 +196,14 @@ Record here anything the agent assumed because the user said to proceed without 
 
 ## Session Notes
 
+**2026-12-23 (Unit 05)**
+- The user chose: Playwright on the installed Chrome, the API on port 3001, a Home placeholder with a greeting and Sign out, and a "confirmed" screen with Sign in after the link.
+- Built Unit 05. Deviations are in the spec's *As built*: `vb-notice` stays in the web app until Unit 09, a translated Show/Hide password button, Ionic per-component imports, and gateway errors (502/503/504 without the API's body) counted as connection errors.
+- Nx loads the root `.env` into every task, so its `PORT` reaches any process a task starts; `web-e2e` sets `PORT=4300` for its web server.
+- `nx run web-e2e:e2e` builds and starts its own API and web app (about 30 s after the first build). Do not run it at the same time as `nx run api:e2e`.
+- Still standing from the first session: the user removed the root `README.md`; do not recreate it unless asked.
+- **Resume here:** Next Up 1–2, then Unit 06. Run `docker compose up -d` (or `sg docker -c "docker compose up -d"`) first.
+
 **2026-12-23 (Unit 04)**
 - The user chose: 10 requests per hour per IP on sign-up and resend, no new-device alert on the first sign-in, a confirmed email required on all signed-in routes except a short list, and requests without `Origin` allowed.
 - Built Unit 04. The test-only `GET /api/test-probe` route exists only in e2e (`test/support/probe.controller.ts`).
@@ -211,15 +228,3 @@ Record here anything the agent assumed because the user said to proceed without 
 - Found that the steel focus ring is under 3:1 on navy in light mode (Known Issues). Not changed without approval.
 - Docker is not installed on this machine; Unit 02 needs it.
 - **Resume here:** Next Up 1–2 (`library-docs.md`, `ui-rules.md`), then Unit 02 once Docker is installed and the sign-in decision is made. The workspace is a git repository on `main`.
-
-**2026-12-23**
-- Reviewed the spec with the user. All payment and agreement handling stays off the platform, as already written. The PDF was rebuilt as v1, and the KolaFunds PDF deleted.
-- Copied the context-driven-dev templates into the project. The root `README.md` from the template was later removed by the user. Do not recreate it unless asked.
-- Wrote 6 context files. The user answered the repo, ORM, session, aesthetic, colour mode, references and styling questions. Everything still open is listed above.
-- `ui-tokens.md` was deleted at the user's request. `ui-context.md` holds all tokens. The MacultureEventures project was used as the template for `ai-workflow-rules.md` and `ui-context.md`.
-- Created the root `CLAUDE.md` with the user's reading list (6 context files). `build-plan.md`, `library-docs.md` and `ui-rules.md` are added to it as each one is written.
-- Wrote `00-build-plan.md` (moved to `context/specs/` the same day): 37 units in 6 phases, each with a boundary, a visible result, dependencies and the decisions it needs. It was added to `CLAUDE.md`. The user chose to keep the unfilled `build-plan.md` template alongside it.
-- **Resume here:** write `library-docs.md` next (see Next Up 1). The earliest blocking decision for the build is before Unit 02 (shared or separate sign-in). There is still no code and no git repository in this folder.
-
-**2026-12-14**
-- Renamed the product from KolaFunds to VentureBridge Global and rewrote the spec around "no money on the platform". The PDF is built from `spec/` with `spec/build.sh`, which uses headless Chrome and pdfunite.

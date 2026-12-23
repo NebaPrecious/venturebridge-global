@@ -1,0 +1,73 @@
+<vb-app-bar />
+
+<ion-content>
+  <div class="vb-page">
+    @switch (state().kind) { @case ('loading') {
+    <h1 class="vb-page-heading">{{ 'auth.confirmEmail.loading.title' | transloco }}</h1>
+    <div class="vb-centered"><ion-spinner name="crescent" /></div>
+    } @case ('connection') {
+    <h1 class="vb-page-heading">{{ 'auth.confirmEmail.loading.title' | transloco }}</h1>
+    <vb-notice tone="error">
+      {{ 'errors.connection' | transloco }}
+      <ion-button vbNoticeAction class="vb-button vb-button-ghost" size="small" (click)="confirm()">
+        {{ 'common.tryAgain' | transloco }}
+      </ion-button>
+    </vb-notice>
+    } @case ('confirmed') {
+    <h1 class="vb-page-heading">{{ 'auth.confirmEmail.confirmed.title' | transloco }}</h1>
+    <p class="vb-body">
+      {{ (isSignedIn() ? 'auth.confirmEmail.confirmed.textSignedIn' :
+      'auth.confirmEmail.confirmed.textSignedOut') | transloco }}
+    </p>
+    } @case ('used') {
+    <h1 class="vb-page-heading">{{ 'auth.confirmEmail.used.title' | transloco }}</h1>
+    <p class="vb-body">{{ 'auth.confirmEmail.used.text' | transloco }}</p>
+    } @case ('expired') {
+    <h1 class="vb-page-heading">{{ 'auth.confirmEmail.expired.title' | transloco }}</h1>
+    <p class="vb-body">{{ 'auth.confirmEmail.expired.text' | transloco }}</p>
+    } @case ('invalid') {
+    <h1 class="vb-page-heading">{{ 'auth.confirmEmail.invalid.title' | transloco }}</h1>
+    <p class="vb-body">{{ 'auth.confirmEmail.invalid.text' | transloco }}</p>
+    } } @if (showsSignIn()) {
+    <ion-button
+      class="vb-button vb-button-primary"
+      expand="block"
+      [disabled]="continueBusy()"
+      [attr.aria-busy]="continueBusy()"
+      (click)="next()"
+    >
+      @if (continueBusy()) {
+      <ion-spinner name="crescent" [attr.aria-label]="'auth.confirmEmail.continue' | transloco" />
+      } @else { {{ (isSignedIn() ? 'auth.confirmEmail.continue' : 'auth.confirmEmail.signIn') | transloco }} }
+    </ion-button>
+    } @if (showsResend()) {
+    <form class="vb-form" [formGroup]="resendForm" (ngSubmit)="resend()" novalidate>
+      <ion-input
+        class="vb-input"
+        formControlName="email"
+        type="email"
+        inputmode="email"
+        fill="outline"
+        labelPlacement="stacked"
+        autocomplete="email"
+        [label]="'auth.confirmEmail.email' | transloco"
+        [errorText]="(emailControl.errors | fieldErrorKey: 'email') ?? 'errors.field.invalid' | transloco"
+      />
+      @if (resendNotice(); as n) {
+      <vb-notice [tone]="n.tone">{{ n.key | transloco }}</vb-notice>
+      }
+      <ion-button
+        class="vb-button vb-button-secondary"
+        expand="block"
+        type="submit"
+        [disabled]="resendBusy()"
+        [attr.aria-busy]="resendBusy()"
+      >
+        @if (resendBusy()) {
+        <ion-spinner name="crescent" [attr.aria-label]="'auth.confirmEmail.resend' | transloco" />
+        } @else { {{ 'auth.confirmEmail.resend' | transloco }} }
+      </ion-button>
+    </form>
+    }
+  </div>
+</ion-content>

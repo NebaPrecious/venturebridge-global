@@ -1,0 +1,120 @@
+<vb-app-bar backHref="/welcome" />
+
+<ion-content>
+  <div class="vb-page">
+    <div class="vb-page-intro">
+      <h1 class="vb-page-heading">{{ 'auth.signUp.title' | transloco }}</h1>
+      <p class="vb-body-small">{{ 'auth.signUp.intro' | transloco }}</p>
+    </div>
+
+    <form class="vb-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <fieldset class="vb-fieldset">
+        <legend class="vb-role-legend">{{ 'auth.signUp.roleLabel' | transloco }}</legend>
+        <ion-radio-group class="vb-role-group" formControlName="role" (ionChange)="roleTouched.set(true)">
+          <ion-radio class="vb-role-tile" value="founder" labelPlacement="end" justify="start">
+            {{ 'auth.signUp.roleFounder' | transloco }}
+          </ion-radio>
+          <ion-radio class="vb-role-tile" value="investor" labelPlacement="end" justify="start">
+            {{ 'auth.signUp.roleInvestor' | transloco }}
+          </ion-radio>
+        </ion-radio-group>
+        @if (roleTouched() && form.controls.role.errors; as errors) {
+        <p class="vb-role-error" role="alert">
+          {{ (errors | fieldErrorKey: 'role') ?? 'errors.field.required' | transloco }}
+        </p>
+        }
+      </fieldset>
+
+      <ion-input
+        class="vb-input"
+        formControlName="fullName"
+        fill="outline"
+        labelPlacement="stacked"
+        autocomplete="name"
+        autocapitalize="words"
+        [label]="'auth.signUp.fullName' | transloco"
+        [helperText]="'auth.signUp.fullNameHint' | transloco"
+        [errorText]="(form.controls.fullName.errors | fieldErrorKey: 'fullName') ?? 'errors.field.invalid' | transloco"
+      />
+
+      <ion-input
+        class="vb-input"
+        formControlName="email"
+        type="email"
+        inputmode="email"
+        fill="outline"
+        labelPlacement="stacked"
+        autocomplete="email"
+        [label]="'auth.signUp.email' | transloco"
+        [errorText]="(form.controls.email.errors | fieldErrorKey: 'email') ?? 'errors.field.invalid' | transloco"
+      />
+
+      <ion-input
+        class="vb-input"
+        formControlName="phone"
+        type="tel"
+        inputmode="tel"
+        fill="outline"
+        labelPlacement="stacked"
+        autocomplete="tel"
+        [label]="'auth.signUp.phone' | transloco"
+        [placeholder]="'auth.signUp.phonePlaceholder' | transloco"
+        [helperText]="'auth.signUp.phoneHint' | transloco"
+        [errorText]="(form.controls.phone.errors | fieldErrorKey: 'phone') ?? 'errors.field.invalid' | transloco"
+      />
+
+      <ion-input
+        class="vb-input"
+        formControlName="password"
+        [type]="showPassword() ? 'text' : 'password'"
+        fill="outline"
+        labelPlacement="stacked"
+        autocomplete="new-password"
+        [maxlength]="passwordMaxLength"
+        [label]="'auth.signUp.password' | transloco"
+        [helperText]="'auth.signUp.passwordHint' | transloco"
+        [errorText]="(form.controls.password.errors | fieldErrorKey: 'password') ?? 'errors.field.invalid' | transloco"
+      >
+        <ion-button
+          slot="end"
+          fill="clear"
+          class="vb-password-toggle"
+          [attr.aria-label]="(showPassword() ? 'common.hidePassword' : 'common.showPassword') | transloco"
+          [attr.aria-pressed]="showPassword()"
+          (click)="showPassword.set(!showPassword())"
+        >
+          {{ (showPassword() ? 'common.hide' : 'common.show') | transloco }}
+        </ion-button>
+      </ion-input>
+
+      <vb-notice tone="neutral">{{ 'auth.signUp.confirmNotice' | transloco }}</vb-notice>
+
+      @if (notice(); as n) {
+      <vb-notice [tone]="n.tone">
+        {{ n.key | transloco }} @if (n.retry) {
+        <ion-button vbNoticeAction class="vb-button vb-button-ghost" size="small" (click)="submit()">
+          {{ 'common.tryAgain' | transloco }}
+        </ion-button>
+        }
+      </vb-notice>
+      }
+
+      <ion-button
+        class="vb-button vb-button-primary"
+        expand="block"
+        type="submit"
+        [disabled]="busy()"
+        [attr.aria-busy]="busy()"
+      >
+        @if (busy()) {
+        <ion-spinner name="crescent" [attr.aria-label]="'auth.signUp.submit' | transloco" />
+        } @else { {{ 'auth.signUp.submit' | transloco }} }
+      </ion-button>
+    </form>
+
+    <p class="vb-link-line">
+      {{ 'auth.signUp.haveAccount' | transloco }}
+      <a routerLink="/sign-in">{{ 'auth.signUp.signInLink' | transloco }}</a>
+    </p>
+  </div>
+</ion-content>

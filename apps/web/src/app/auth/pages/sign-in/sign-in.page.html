@@ -1,0 +1,74 @@
+<vb-app-bar backHref="/welcome" />
+
+<ion-content>
+  <div class="vb-page">
+    <div class="vb-page-intro">
+      <h1 class="vb-page-heading">{{ 'auth.signIn.title' | transloco }}</h1>
+      <p class="vb-body-small">{{ 'auth.signIn.intro' | transloco }}</p>
+    </div>
+
+    <form class="vb-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <ion-input
+        class="vb-input"
+        formControlName="email"
+        type="email"
+        inputmode="email"
+        fill="outline"
+        labelPlacement="stacked"
+        autocomplete="username"
+        [label]="'auth.signIn.email' | transloco"
+        [errorText]="(form.controls.email.errors | fieldErrorKey: 'email') ?? 'errors.field.invalid' | transloco"
+      />
+
+      <ion-input
+        class="vb-input"
+        formControlName="password"
+        [type]="showPassword() ? 'text' : 'password'"
+        fill="outline"
+        labelPlacement="stacked"
+        autocomplete="current-password"
+        [maxlength]="passwordMaxLength"
+        [label]="'auth.signIn.password' | transloco"
+        [errorText]="(form.controls.password.errors | fieldErrorKey: 'password') ?? 'errors.field.invalid' | transloco"
+      >
+        <ion-button
+          slot="end"
+          fill="clear"
+          class="vb-password-toggle"
+          [attr.aria-label]="(showPassword() ? 'common.hidePassword' : 'common.showPassword') | transloco"
+          [attr.aria-pressed]="showPassword()"
+          (click)="showPassword.set(!showPassword())"
+        >
+          {{ (showPassword() ? 'common.hide' : 'common.show') | transloco }}
+        </ion-button>
+      </ion-input>
+
+      @if (notice(); as n) {
+      <vb-notice tone="error">
+        {{ n.key | transloco }} @if (n.retry) {
+        <ion-button vbNoticeAction class="vb-button vb-button-ghost" size="small" (click)="submit()">
+          {{ 'common.tryAgain' | transloco }}
+        </ion-button>
+        }
+      </vb-notice>
+      }
+
+      <ion-button
+        class="vb-button vb-button-primary"
+        expand="block"
+        type="submit"
+        [disabled]="busy()"
+        [attr.aria-busy]="busy()"
+      >
+        @if (busy()) {
+        <ion-spinner name="crescent" [attr.aria-label]="'auth.signIn.submit' | transloco" />
+        } @else { {{ 'auth.signIn.submit' | transloco }} }
+      </ion-button>
+    </form>
+
+    <p class="vb-link-line">
+      {{ 'auth.signIn.noAccount' | transloco }}
+      <a routerLink="/sign-up">{{ 'auth.signIn.signUpLink' | transloco }}</a>
+    </p>
+  </div>
+</ion-content>

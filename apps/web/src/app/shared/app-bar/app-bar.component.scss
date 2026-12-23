@@ -1,0 +1,27 @@
+@use 'type' as *;
+
+ion-toolbar {
+  --background: var(--vb-surface);
+  --border-color: var(--vb-border);
+  --border-width: 0 0 1px;
+  --min-height: 56px;
+  --padding-start: var(--vb-space-2);
+  --padding-end: var(--vb-space-2);
+}
+
+.app-bar {
+  box-shadow: none;
+}
+
+ion-title {
+  @include vb-type(section-heading);
+
+  padding-inline: var(--vb-space-2);
+}
+
+ion-back-button {
+  --color: var(--vb-text-primary);
+  --icon-font-size: 24px;
+  --min-width: 44px;
+  --min-height: 44px;
+}

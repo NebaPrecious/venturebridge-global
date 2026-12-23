@@ -1,27 +1,6 @@
 <ion-content class="welcome-content" [fullscreen]="true">
   <div class="welcome">
-    <div class="language" role="group" [attr.aria-label]="'welcome.languageSwitch' | transloco">
-      <ion-icon name="language-outline" aria-hidden="true" />
-      <button
-        type="button"
-        class="language-option"
-        [attr.aria-pressed]="language() === 'en'"
-        [attr.aria-label]="'welcome.languageEnglish' | transloco"
-        (click)="selectLanguage('en')"
-      >
-        EN
-      </button>
-      <span class="language-divider" aria-hidden="true"></span>
-      <button
-        type="button"
-        class="language-option"
-        [attr.aria-pressed]="language() === 'fr'"
-        [attr.aria-label]="'welcome.languageFrench' | transloco"
-        (click)="selectLanguage('fr')"
-      >
-        FR
-      </button>
-    </div>
+    <vb-language-switch tone="inverse" />
 
     <div class="brand">
       <vb-logo [label]="'welcome.logoLabel' | transloco" />
@@ -34,10 +13,10 @@
     </div>
 
     <div class="actions">
-      <ion-button class="action action-primary" expand="block">
+      <ion-button class="action action-primary" expand="block" routerLink="/sign-up">
         {{ 'welcome.createAccount' | transloco }}
       </ion-button>
-      <ion-button class="action action-secondary" expand="block" fill="outline">
+      <ion-button class="action action-secondary" expand="block" fill="outline" routerLink="/sign-in">
         {{ 'welcome.signIn' | transloco }}
       </ion-button>
     </div>

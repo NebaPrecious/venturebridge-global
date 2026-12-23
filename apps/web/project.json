@@ -63,7 +63,15 @@
         },
         "development": {
           "buildTarget": "web:build:development"
+        },
+        "e2e": {
+          "buildTarget": "web:build:development",
+          "port": 4300,
+          "proxyConfig": "apps/web/proxy.e2e.conf.json"
         }
+      },
+      "options": {
+        "proxyConfig": "apps/web/proxy.conf.json"
       }
     },
     "serve-static": {

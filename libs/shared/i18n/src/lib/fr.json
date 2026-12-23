@@ -2,14 +2,154 @@
   "app": {
     "name": "VentureBridge Global"
   },
+  "common": {
+    "back": "Retour",
+    "languageSwitch": "Choisir la langue",
+    "languageEnglish": "Anglais",
+    "languageFrench": "Français",
+    "showPassword": "Afficher le mot de passe",
+    "hidePassword": "Masquer le mot de passe",
+    "show": "Afficher",
+    "hide": "Masquer",
+    "tryAgain": "Réessayer",
+    "signOut": "Se déconnecter"
+  },
   "welcome": {
     "tagline": "Là où les idées prometteuses rencontrent des investisseurs de confiance.",
     "createAccount": "Créer un compte",
     "signIn": "Se connecter",
-    "languageSwitch": "Choisir la langue",
-    "languageEnglish": "Anglais",
-    "languageFrench": "Français",
     "logoLabel": "VentureBridge Global"
+  },
+  "auth": {
+    "signUp": {
+      "title": "Créez votre compte",
+      "intro": "Dites-nous comment vous utiliserez VentureBridge Global.",
+      "roleLabel": "Je suis",
+      "roleFounder": "Je suis porteur de projet",
+      "roleInvestor": "Je suis investisseur",
+      "fullName": "Nom complet",
+      "fullNameHint": "Tel qu’écrit sur votre carte d’identité",
+      "email": "E-mail",
+      "phone": "Numéro de téléphone",
+      "phonePlaceholder": "+237 6 77 12 34 56",
+      "phoneHint": "Utilisé par notre équipe pour organiser les rencontres. Pas pour se connecter.",
+      "password": "Mot de passe",
+      "passwordHint": "Au moins 10 caractères",
+      "confirmNotice": "Nous vous enverrons un lien par e-mail pour confirmer votre adresse.",
+      "submit": "Créer le compte",
+      "haveAccount": "Déjà inscrit ?",
+      "signInLink": "Se connecter"
+    },
+    "signIn": {
+      "title": "Se connecter",
+      "intro": "Bon retour parmi nous.",
+      "email": "E-mail",
+      "password": "Mot de passe",
+      "submit": "Se connecter",
+      "noAccount": "Nouveau sur VentureBridge Global ?",
+      "signUpLink": "Créer un compte"
+    },
+    "checkInbox": {
+      "eyebrow": "Encore une étape",
+      "title": "Vérifiez votre boîte mail",
+      "textWithEmail": "Nous avons envoyé un lien de confirmation à {{email}}. Ouvrez-le pour activer votre compte.",
+      "textWithoutEmail": "Saisissez l’adresse e-mail utilisée lors de l’inscription et nous vous enverrons un nouveau lien de confirmation.",
+      "hint": "Le lien est valable 24 heures. Si vous ne trouvez pas l’e-mail, regardez dans vos courriers indésirables.",
+      "email": "E-mail",
+      "resend": "Renvoyer le lien",
+      "send": "Envoyer le lien",
+      "cooldown": "Renvoyer dans {{seconds}} s",
+      "sent": "Si cette adresse correspond à un compte en attente de confirmation, un nouveau lien est en route.",
+      "confirmedCheck": "J’ai confirmé mon adresse",
+      "notYet": "Votre adresse n’est pas encore confirmée. Ouvrez le lien dans l’e-mail que nous avons envoyé.",
+      "alreadyConfirmed": "Déjà confirmé ?",
+      "signInLink": "Se connecter"
+    },
+    "confirmEmail": {
+      "loading": {
+        "title": "Confirmation de votre adresse…"
+      },
+      "confirmed": {
+        "title": "Votre adresse e-mail est confirmée",
+        "textSignedOut": "Votre compte est actif. Connectez-vous pour continuer.",
+        "textSignedIn": "Votre compte est actif."
+      },
+      "used": {
+        "title": "Ce lien a déjà été utilisé",
+        "text": "Votre adresse est sans doute déjà confirmée. Connectez-vous pour continuer."
+      },
+      "expired": {
+        "title": "Ce lien a expiré",
+        "text": "Les liens sont valables 24 heures. Nous pouvons vous en envoyer un nouveau."
+      },
+      "invalid": {
+        "title": "Ce lien ne fonctionne pas",
+        "text": "Il est peut-être incomplet, ou un lien plus récent l’a remplacé. Utilisez le dernier e-mail, ou demandez un nouveau lien."
+      },
+      "signIn": "Se connecter",
+      "continue": "Continuer",
+      "email": "E-mail",
+      "resend": "Envoyer un nouveau lien",
+      "sent": "Si cette adresse correspond à un compte en attente de confirmation, un nouveau lien est en route."
+    },
+    "fieldErrors": {
+      "role": {
+        "required": "Choisissez porteur de projet ou investisseur."
+      },
+      "fullName": {
+        "tooShort": "Saisissez votre nom complet tel qu’écrit sur votre carte d’identité."
+      },
+      "email": {
+        "invalid": "Saisissez une adresse e-mail valide, par exemple nom@exemple.com."
+      },
+      "phone": {
+        "invalid": "Saisissez un numéro camerounais, par exemple +237 6 77 12 34 56."
+      },
+      "password": {
+        "tooShort": "Utilisez au moins 10 caractères.",
+        "common": "Ce mot de passe est trop courant. Choisissez-en un autre."
+      }
+    }
+  },
+  "home": {
+    "title": "VentureBridge Global",
+    "roleFounder": "Porteur de projet",
+    "roleInvestor": "Investisseur",
+    "greeting": "Bonjour {{name}}",
+    "text": "Votre compte est prêt. Les prochaines étapes apparaîtront bientôt ici."
+  },
+  "errors": {
+    "connection": "Non envoyé. Vérifiez votre connexion et réessayez.",
+    "generic": "Une erreur s’est produite. Veuillez réessayer.",
+    "auth": {
+      "invalidCredentials": "E-mail ou mot de passe incorrect.",
+      "tooManyAttempts": "Trop de tentatives. Attendez 15 minutes, puis réessayez.",
+      "accountDisabled": "Ce compte a été désactivé. Contactez l’équipe VentureBridge Global.",
+      "emailTaken": "Un compte utilise déjà cette adresse. Connectez-vous plutôt.",
+      "tokenInvalid": "Ce lien ne fonctionne pas.",
+      "tokenUsed": "Ce lien a déjà été utilisé.",
+      "tokenExpired": "Ce lien a expiré.",
+      "unauthenticated": "Veuillez vous connecter pour continuer.",
+      "emailNotVerified": "Confirmez votre adresse e-mail pour continuer."
+    },
+    "request": {
+      "rateLimited": "Trop de demandes. Patientez un moment, puis réessayez.",
+      "originNotAllowed": "Cette demande a été bloquée. Rechargez la page et réessayez."
+    },
+    "validation": {
+      "failed": "Vérifiez les champs signalés."
+    },
+    "server": {
+      "unexpected": "Une erreur s’est produite de notre côté. Veuillez réessayer."
+    },
+    "field": {
+      "required": "Ce champ est obligatoire.",
+      "invalid": "Vérifiez cette valeur.",
+      "tooShort": "C’est trop court.",
+      "tooLong": "C’est trop long.",
+      "common": "C’est trop courant. Choisissez autre chose.",
+      "notAllowed": "Ce champ n’est pas autorisé."
+    }
   },
   "email": {
     "common": {
