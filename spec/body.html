@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>VentureBridge Global - Product and System Specification - Version 1</title>
+<link rel="stylesheet" href="spec.css">
+</head>
+<body>
+
+<!-- ======================= CONTENTS ======================= -->
+<section>
+  <div class="eyebrow">Contents</div>
+  <h1>What this document covers</h1>
+  <ol class="toc">
+    <li><div class="n">01</div><div><b>Vision and problem</b><span>Why VentureBridge Global exists and who it serves</span></div></li>
+    <li><div class="n">02</div><div><b>How VentureBridge Global works</b><span>The platform in one page</span></div></li>
+    <li><div class="n">03</div><div><b>Users and roles</b><span>Founders, investors and the VentureBridge team</span></div></li>
+    <li><div class="n">04</div><div><b>Deal types</b><span>Loans and profit-sharing partnerships, as labels on a listing</span></div></li>
+    <li><div class="n">05</div><div><b>Core user flows and screens</b><span>From sign-up to the in-person meeting, shown on a phone</span></div></li>
+    <li><div class="n">06</div><div><b>Screening</b><span>How founders and investors are vetted</span></div></li>
+    <li><div class="n">07</div><div><b>Authentication and access</b><span>Sign-in, verification and permissions</span></div></li>
+    <li><div class="n">08</div><div><b>Data and storage</b><span>What is stored and how it is protected</span></div></li>
+    <li><div class="n">09</div><div><b>Money and revenue</b><span>Why no money moves on the platform in version 1</span></div></li>
+    <li><div class="n">10</div><div><b>Technical architecture</b><span>Stack, components and the hardest parts</span></div></li>
+    <li><div class="n">11</div><div><b>Scope</b><span>What is in version 1 and what is deliberately out</span></div></li>
+    <li><div class="n">12</div><div><b>Build plan</b><span>Web app first, app stores later</span></div></li>
+    <li><div class="n">13</div><div><b>Legal checklist</b><span>Questions for a Cameroonian lawyer</span></div></li>
+    <li><div class="n">14</div><div><b>Open decisions</b><span>Choices still to be made</span></div></li>
+  </ol>
+
+</section>
+
+
+<!-- ======================= CHANGES ======================= -->
+<section>
+  <div class="eyebrow">Summary of changes</div>
+  <h1>What changed from KolaFunds</h1>
+  <p class="lead">This document replaces the KolaFunds specification of November 2026. The product keeps its purpose and its screening, but no longer touches money.</p>
+
+  <h2>Decisions confirmed on 14 December 2026</h2>
+  <table class="t navy compact">
+    <tr><th style="width:30%">Question</th><th>Decision</th></tr>
+    <tr><td>Name</td><td>VentureBridge Global.</td></tr>
+    <tr><td>Money</td><td>Every transaction happens off the platform. The platform only connects the two sides.</td></tr>
+    <tr><td>Revenue</td><td>None in version 1. To be worked out once the first version is done.</td></tr>
+    <tr><td>Form</td><td>A web app used on phones first. App stores later, once developer accounts are open.</td></tr>
+    <tr><td>Screening of founders</td><td>Documents and an interview, as before.</td></tr>
+    <tr><td>Verification of investors</td><td>ID card, selfie and source-of-funds documents.</td></tr>
+    <tr><td>Deal types</td><td>Loan and profit-sharing. No equity.</td></tr>
+    <tr><td>Matching</td><td>A simple interest request, accepted or declined by the founder.</td></tr>
+    <tr><td>Several investors</td><td>A founder can accept several requests on one listing at the same time.</td></tr>
+    <tr><td>After acceptance</td><td>The team arranges an in-person meeting and records the outcome. Nothing is tracked after that.</td></tr>
+    <tr><td>Contact details</td><td>Exchanged only at the meeting, never shown in the app.</td></tr>
+    <tr><td>Full documents</td><td>Never shown in the app. Investors see the summary only.</td></tr>
+    <tr><td>Sign-in</td><td>Email and password.</td></tr>
+    <tr><td>Closing a listing</td><td>The team closes it after an agreement, once the founder confirms no more funding is needed.</td></tr>
+    <tr><td>Guarantor</td><td>Not asked for during screening.</td></tr>
+    <tr><td>Technology</td><td>Unchanged: Ionic with Angular, NestJS and PostgreSQL.</td></tr>
+    <tr><td>Launch market</td><td>Cameroon only, in French and English, amounts in FCFA.</td></tr>
+    <tr><td>Colours</td><td>Navy and gold, with a steel teal chosen as the supporting colour.</td></tr>
+  </table>
+</section>
+
+<!-- ======================= 01 ======================= -->
+<section>
+  <div class="eyebrow">Section 01</div>
+  <h1>Vision and problem</h1>
+  <p class="lead">VentureBridge Global is a platform where founders with promising ideas and businesses meet verified investors. It closes the gap between people with ideas and the people able to fund them, and then it steps aside.</p>
+
+  <h2>The name</h2>
+  <p>A bridge takes people from one side to the other; it does not travel with them. VentureBridge Global brings a screened founder and a verified investor to the same table. What they agree, sign and pay is settled between the two of them, away from the platform.</p>
+
+  <h2>The problem for founders</h2>
+  <p>Many young Cameroonians have strong ideas but never get the chance to carry them out. Of those who do start, a large share do not survive their first six months to a year. Often this is not because the idea lacks potential, but because the founder cannot raise enough money to operate at a meaningful scale.</p>
+
+  <h2>The problem for investors</h2>
+  <p>Many young people have savings and want their money to grow, but they lack access to trustworthy, promising businesses to invest in. The idea of money that works for you while you sleep is familiar; knowing where to put it safely is not.</p>
+
+  <div class="callout">
+    <b>The VentureBridge promise</b>
+    Every business on VentureBridge Global has passed a documented screening process, including a review of its documents and an interview with the founder. Screening reduces risk; it does not remove it. VentureBridge Global never promises investors that a business will succeed, and all investor-facing wording must say so clearly.
+  </div>
+
+  <div class="callout navy">
+    <b>What VentureBridge Global does not do</b>
+    <ul>
+      <li>It does not hold, move or track money.</li>
+      <li>It does not write, sign, store or enforce contracts.</li>
+      <li>It is not a party to any agreement between a founder and an investor.</li>
+      <li>It charges no fees in version 1.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ======================= 02 ======================= -->
+<section>
+  <div class="eyebrow">Section 02</div>
+  <h1>How VentureBridge Global works</h1>
+  <p class="lead">A screened marketplace where the VentureBridge team stands between founders and investors until they meet in person. After that meeting, the two of them carry on by themselves.</p>
+
+  <ol class="steps">
+    <li><div><b>A founder applies</b>The founder submits identity documents and a business plan. Registered companies also submit registration and financial documents. The founder chooses the deal types they are open to: a loan, a profit-sharing partnership, or both.</div></li>
+    <li><div><b>The VentureBridge team screens the application</b>Documents are verified, the founder is interviewed, and the application is approved or rejected against written criteria.</div></li>
+    <li><div><b>A summary listing goes live</b>Verified investors see a standardised summary: the problem, the solution, the amount needed, the deal type, what the money is for, and a few key figures. Full documents are never shown in the app.</div></li>
+    <li><div><b>Investors send interest requests</b>A verified investor taps “I'm interested” on a listing. No terms or amounts are negotiated in the app.</div></li>
+    <li><div><b>The founder accepts or declines</b>The founder sees each request without the investor's name or contact details, and can accept several requests on the same listing.</div></li>
+    <li><div><b>An in-person meeting</b>For each accepted request, the team schedules a meeting between the founder and that investor. Names, contact details and full documents are exchanged there, face to face.</div></li>
+    <li><div><b>They take it from there</b>The team records the outcome of the meeting. Contracts, payments, repayments and reporting are agreed and carried out by the founder and the investor, off the platform.</div></li>
+  </ol>
+</section>
+
+<!-- ======================= 03 ======================= -->
+<section>
+  <div class="eyebrow">Section 03</div>
+  <h1>Users and roles</h1>
+  <p class="lead">Three groups use VentureBridge Global. Founders and investors use the web app on their phones; the VentureBridge team works in an admin back office.</p>
+
+  <table class="t steel">
+    <tr><th style="width:19%">Role</th><th style="width:31%">Who they are</th><th>What they do on VentureBridge Global</th></tr>
+    <tr><td>Founder (individual)</td><td>A person with an idea or an informal, unregistered business.</td><td>Applies with ID and a business plan, writes a summary listing, answers interest requests, attends meetings.</td></tr>
+    <tr><td>Founder (company)</td><td>A registered business looking to scale.</td><td>Same as above, plus company registration documents and about two years of financial history.</td></tr>
+    <tr><td>Investor</td><td>A verified adult with money to invest. Must meet the minimum age (see Legal checklist).</td><td>Verifies identity and source of funds, sets a preferred deal type, browses listings, sends interest requests, attends meetings.</td></tr>
+    <tr><td>VentureBridge team</td><td>Internal staff with separate permission levels.</td><td>Screens applications, verifies investors, arranges meetings, records outcomes, closes listings, recovers accounts.</td></tr>
+  </table>
+
+  <h3 class="gold">One person, two accounts</h3>
+  <p>A single verified identity may hold <strong>one founder account and one investor account</strong>, but never more than one of each. A person can never send an interest request on their own listing; the identity check enforces this automatically. This allows a successful founder to invest in others later, while stopping anyone from making their own listing look in demand.</p>
+</section>
+
+<!-- ======================= 04 ======================= -->
+<section>
+  <div class="eyebrow">Section 04</div>
+  <h1>Deal types</h1>
+  <p class="lead">Version 1 supports two deal types. On the platform they are labels that tell investors what a founder is open to. The terms themselves are agreed and carried out off the platform.</p>
+
+  <table class="t navy">
+    <tr><th style="width:21%"></th><th style="width:39.5%">Loan</th><th>Profit-sharing partnership</th></tr>
+    <tr><td>What it means</td><td>The investor lends a fixed amount. The founder repays it with interest on an agreed schedule.</td><td>The investor funds a project and receives an agreed percentage of its revenue or profit.</td></tr>
+    <tr><td>Who can use it</td><td>Individuals and registered companies.</td><td>Individuals and registered companies.</td></tr>
+    <tr><td>Shown on the listing</td><td>The amount needed and that the founder is open to a loan.</td><td>The amount needed and that the founder is open to profit-sharing.</td></tr>
+    <tr><td>Agreed off the platform</td><td>Interest rate, duration, repayment schedule, any guarantor.</td><td>Share percentage, whether it applies to revenue or profit, reporting, duration, whether the investor helps manage the business.</td></tr>
+    <tr><td>Main risk for the two parties</td><td>Default: the founder stops paying.</td><td>Verification: only the founder truly knows the numbers. An investor who helps manage an unregistered business may share liability for its debts.</td></tr>
+  </table>
+
+  <h3 class="gold">The listing defines the deal type</h3>
+  <p>Each founder states which deal types they accept when they apply. Investors set a preferred deal type on their profile, which filters the listings they see by default, though they can still browse everything.</p>
+
+  <div class="two">
+    <div class="box a">
+      <h4>The risks belong to the two parties</h4>
+      Because the agreement is made off the platform, VentureBridge Global cannot check that a loan is being repaid or that reported profits are true, and it cannot recover anyone's money. The app should say this plainly before an investor sends a request and before a founder accepts one, and should advise both sides to put their agreement in writing.
+    </div>
+    <div class="box c">
+      <h4>Out of scope for version 1: equity</h4>
+      Equity deals require a registered company, amendments to the company's statutes and registration with the RCCM under OHADA law, and may fall under the strictest securities regulation. Equity is not offered as a deal type in version 1.
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 05 ======================= -->
+<section>
+  <div class="eyebrow">Section 05</div>
+  <h1>Core user flows and screens</h1>
+  <p class="lead">Each flow is followed by the screens a user sees on their phone. The screens are illustrative mockups with invented names and amounts, not the final design.</p>
+
+  <h2 style="margin-top:8px">Founder onboarding and listing</h2>
+  <ol class="steps">
+    <li><div><b>Sign up and confirm email</b>Email address and password, a confirmation link, and a phone number for contact.</div></li>
+    <li><div><b>Verify identity</b>A photo of the ID card and a selfie.</div></li>
+    <li><div><b>Apply</b>Upload the business plan. Companies add registration documents and financial history. Choose accepted deal types and the amount needed.</div></li>
+    <li><div><b>Write the summary</b>Fill in the fixed summary template. The team reviews it during screening.</div></li>
+    <li><div><b>Track status</b>The founder sees where the application stands: submitted, under review, interview scheduled, approved or rejected, with a reason.</div></li>
+  </ol>
+
+  <div class="phones">
+    <!-- Screen 1: create account -->
+    <figure class="ph">
+      <div class="phone"><div class="screen">
+        <div class="sb"><span>9:41</span><i></i></div>
+        <div class="bd white" style="padding-top:12px">
+          <div class="row" style="margin-bottom:10px">
+            <div class="logo" style="font-size:8.6px; color:var(--navy)">
+              <svg width="16" height="12" viewBox="0 0 40 30" fill="none"><path d="M3 24 Q20 -4 37 24" stroke="#C9A227" stroke-width="3.4" stroke-linecap="round"/><path d="M1 24 H39" stroke="#0B1F3A" stroke-width="3.4" stroke-linecap="round"/></svg>
+              VentureBridge
+            </div>
+            <div class="sp"></div><span class="chip out">EN | FR</span>
+          </div>
+          <div class="m-h">Create your account</div>
+          <div class="m-sub">Tell us how you will use VentureBridge.</div>
+          <div class="seg"><span class="on">I'm a founder</span><span>I'm an investor</span></div>
+          <div class="m-lab">Full name</div><div class="fld fill">As written on your ID card</div>
+          <div class="m-lab">Email</div><div class="fld fill">you@example.com</div>
+          <div class="m-lab">Phone number</div><div class="fld fill">+237 6•• ••• •••</div>
+          <div class="m-lab">Password</div><div class="fld">At least 10 characters</div>
+          <div class="hint">We will email you a link to confirm your address.</div>
+          <div class="btn gold">Create account</div>
+          <div style="text-align:center; margin-top:8px; color:var(--muted)">Already registered? <b style="color:var(--navy)">Sign in</b></div>
+        </div>
+      </div></div>
+      <figcaption><b>1. Create account</b>Founder or investor, with email and password.</figcaption>
+    </figure>
+
+    <!-- Screen 2: identity -->
+    <figure class="ph">
+      <div class="phone"><div class="screen">
+        <div class="sb"><span>9:41</span><i></i></div>
+        <div class="ab">‹ &nbsp;Verify your identity</div>
+        <div class="bd">
+          <div class="row" style="margin-bottom:4px"><b style="color:var(--steel)">Step 2 of 4</b><div class="sp"></div><span style="color:var(--muted)">Identity</span></div>
+          <div class="bar"><i style="width:50%"></i></div>
+          <div class="tile done"><div class="ic">✓</div><div><b>ID card, front</b><span>Photo added</span></div></div>
+          <div class="tile done"><div class="ic">✓</div><div><b>ID card, back</b><span>Photo added</span></div></div>
+          <div class="tile"><div class="ic">+</div><div><b>Selfie</b><span>Tap to take a photo of your face</span></div></div>
+          <div class="hint">Your ID and selfie are stored privately. Only the VentureBridge team can see them, and never other users.</div>
+          <div class="hint gold">Photos are compressed before upload. If your connection drops, the upload resumes; you will always see whether it finished.</div>
+        </div>
+        <div class="foot"><div class="btn gold">Continue</div></div>
+      </div></div>
+      <figcaption><b>2. Verify identity</b>ID card and selfie, for founders and investors.</figcaption>
+    </figure>
+
+    <!-- Screen 3: application status -->
+    <figure class="ph">
+      <div class="phone"><div class="screen">
+        <div class="sb"><span>9:41</span><i></i></div>
+        <div class="ab">My application</div>
+        <div class="bd">
+          <div class="card">
+            <b class="tt">Poultry farm expansion</b>
+            <div class="amt">3 500 000 <small>FCFA needed</small></div>
+            <span class="chip">Loan</span><span class="chip">Profit-sharing</span>
+          </div>
+          <div class="card">
+            <ul class="tl">
+              <li><b>Submitted</b><span>2 December</span></li>
+              <li><b>Under review</b><span>Documents being checked</span></li>
+              <li class="now"><b>Interview scheduled</b><span>Tuesday 15 December, 10:00. A reviewer will call you.</span></li>
+              <li class="todo"><b>Decision</b><span>Approved or rejected, with a reason</span></li>
+            </ul>
+          </div>
+          <div class="hint">Reviews are done in order. You will get an email each time the status changes.</div>
+        </div>
+        <div class="nav"><span class="on">Listing</span><span>Requests</span><span>Meetings</span><span>Profile</span></div>
+      </div></div>
+      <figcaption><b>3. Application status</b>The founder always knows where things stand.</figcaption>
+    </figure>
+  </div>
+
+  <h2 style="break-before: page; margin-top:0">Investor onboarding</h2>
+  <ol class="steps">
+    <li><div><b>Sign up and confirm email</b>Email address and password, a confirmation link, and a phone number for contact.</div></li>
+    <li><div><b>Verify identity</b>ID card photo and selfie, and an age check.</div></li>
+    <li><div><b>Source of funds</b>Checks scale with the amount the investor plans to invest: basic ID for small sums, payslips or bank or mobile-money statements above a threshold, and a closer review above a higher one.</div></li>
+    <li><div><b>Set preferences</b>Preferred deal type and the typical amount they want to invest.</div></li>
+    <li><div><b>Browse listings</b>Once the team has approved the verification, the investor can see listings and send interest requests.</div></li>
+  </ol>
+
+  <div class="phones">
+    <!-- Screen 4: source of funds -->
+    <figure class="ph">
+      <div class="phone"><div class="screen">
+        <div class="sb"><span>9:41</span><i></i></div>
+        <div class="ab">‹ &nbsp;Source of funds</div>
+        <div class="bd">
+          <div class="row" style="margin-bottom:4px"><b style="color:var(--steel)">Step 3 of 4</b><div class="sp"></div><span style="color:var(--muted)">Source of funds</span></div>
+          <div class="bar"><i style="width:75%"></i></div>
+          <div class="m-lab">Amount you plan to invest</div>
+          <div class="fld fill" style="font-weight:700">2 000 000 FCFA</div>
+          <div class="sec" style="margin-bottom:5px">For this amount we need</div>
+          <div class="tile done"><div class="ic">✓</div><div><b>ID card and selfie</b><span>Already provided</span></div></div>
+          <div class="tile"><div class="ic">+</div><div><b>Payslips or statements</b><span>Bank or mobile-money statements</span></div></div>
+          <div class="hint">Seen by authorised VentureBridge staff only. Founders never see these documents.</div>
+        </div>
+        <div class="foot"><div class="btn gold">Submit for review</div></div>
+      </div></div>
+      <figcaption><b>4. Source of funds</b>Documents asked for depend on the amount.</figcaption>
+    </figure>
+
+    <!-- Screen 5: listings feed -->
+    <figure class="ph">
+      <div class="phone"><div class="screen">
+        <div class="sb"><span>9:41</span><i></i></div>
+        <div class="ab">Listings<div class="sp"></div><small>Filter</small></div>
+        <div class="bd">
+          <div style="margin-bottom:7px"><span class="chip navy">Profit-sharing</span><span class="chip out">Loan</span><span class="chip out">All</span></div>
+          <div class="card">
+            <div class="row"><b class="tt">Poultry farm expansion</b><div class="sp"></div><span class="chip gold">Screened</span></div>
+            <div style="color:var(--muted)">Bafoussam · Agriculture</div>
+            <div class="amt">3 500 000 <small>FCFA needed</small></div>
+            <span class="chip">Loan</span><span class="chip">Profit-sharing</span>
+          </div>
+          <div class="card">
+            <div class="row"><b class="tt">Tailoring workshop, second site</b><div class="sp"></div><span class="chip gold">Screened</span></div>
+            <div style="color:var(--muted)">Douala · Fashion</div>
+            <div class="amt">1 800 000 <small>FCFA needed</small></div>
+            <span class="chip">Profit-sharing</span>
+          </div>
+          <div class="card">
+            <div class="row"><b class="tt">Cassava flour processing</b><div class="sp"></div><span class="chip gold">Screened</span></div>
+            <div style="color:var(--muted)">Bertoua · Agro-processing</div>
+            <div class="amt">6 000 000 <small>FCFA needed</small></div>
+            <span class="chip">Profit-sharing</span>
+          </div>
+        </div>
+        <div class="nav"><span class="on">Listings</span><span>Requests</span><span>Meetings</span><span>Profile</span></div>
+      </div></div>
+      <figcaption><b>5. Browse listings</b>Filtered by the investor's preferred deal type.</figcaption>
+    </figure>
+
+    <!-- Screen 6: listing detail -->
+    <figure class="ph">
+      <div class="phone"><div class="screen">
+        <div class="sb"><span>9:41</span><i></i></div>
+        <div class="ab">‹ &nbsp;Listing<div class="sp"></div><small>Screened</small></div>
+        <div class="bd white">
+          <div class="m-h" style="font-size:11px">Poultry farm expansion</div>
+          <div style="color:var(--muted)">Bafoussam · Agriculture · Existing business</div>
+          <div class="amt" style="font-size:11px; margin:5px 0 4px">3 500 000 <small>FCFA needed</small></div>
+          <span class="chip">Loan</span><span class="chip">Profit-sharing</span>
+          <div class="sec">The problem</div>
+          <div>Demand for eggs from local shops is higher than the farm can supply.</div>
+          <div class="sec">The solution</div>
+          <div>A second hen house to double the number of laying hens.</div>
+          <div class="sec">What the money is for</div>
+          <div>Building, 1 000 hens, feed for the first three months.</div>
+          <div class="sec">Key figures</div>
+          <div>Trading for 2 years · about 850 000 FCFA revenue a month.</div>
+          <div class="hint gold">Screening reduces risk; it does not remove it. VentureBridge does not handle money or guarantee any business.</div>
+        </div>
+        <div class="foot"><div class="btn gold">I'm interested</div></div>
+      </div></div>
+      <figcaption><b>6. Listing summary</b>One tap sends an interest request.</figcaption>
+    </figure>
+  </div>
+
+  <h2 style="break-before: page; margin-top:0">From interest to meeting</h2>
+  <ol class="steps">
+    <li><div><b>Send an interest request</b>A verified investor taps “I'm interested” on a listing. The request carries no terms and no offer.</div></li>
+    <li><div><b>Founder answers</b>The founder sees the request without the investor's name or contact details, and accepts or declines. Several requests can be accepted on the same listing.</div></li>
+    <li><div><b>Team schedules</b>For each accepted request, a meeting coordinator contacts both sides and sets an in-person meeting. Each investor gets a separate meeting.</div></li>
+    <li><div><b>Meeting</b>The founder and the investor meet face to face. They exchange names and contact details, and the founder shares the full business plan and documents directly.</div></li>
+    <li><div><b>Outcome recorded</b>The coordinator records the outcome: agreed, another meeting needed, or not agreed.</div></li>
+    <li><div><b>Closing</b>When an outcome is “agreed”, the team asks the founder whether more funding is still needed. If not, the team closes the listing and any remaining requests.</div></li>
+  </ol>
+
+  <div class="phones">
+    <!-- Screen 7: founder requests -->
+    <figure class="ph">
+      <div class="phone"><div class="screen">
+        <div class="sb"><span>9:41</span><i></i></div>
+        <div class="ab">Interest requests</div>
+        <div class="bd">
+          <div class="tabs"><span class="on">Pending (2)</span><span>Accepted (1)</span><span>Declined</span></div>
+          <div class="card">
+            <div class="row"><b class="tt">Verified investor</b><div class="sp"></div><span class="chip gold">Verified</span></div>
+            <div style="color:var(--muted); margin-top:2px">Prefers profit-sharing<br>Typical amount 2 to 5 million FCFA<br>Sent 2 days ago</div>
+            <div class="btns"><div class="btn line">Decline</div><div class="btn navy">Accept</div></div>
+          </div>
+          <div class="card">
+            <div class="row"><b class="tt">Verified investor</b><div class="sp"></div><span class="chip gold">Verified</span></div>
+            <div style="color:var(--muted); margin-top:2px">Prefers loans<br>Typical amount 1 to 2 million FCFA<br>Sent today</div>
+            <div class="btns"><div class="btn line">Decline</div><div class="btn navy">Accept</div></div>
+          </div>
+          <div class="hint">Names and contact details are exchanged at the meeting, not in the app.</div>
+        </div>
+        <div class="nav"><span>Listing</span><span class="on">Requests</span><span>Meetings</span><span>Profile</span></div>
+      </div></div>
+      <figcaption><b>7. Founder: requests</b>Accept or decline, without seeing who it is.</figcaption>
+    </figure>
+
+    <!-- Screen 8: meeting -->
+    <figure class="ph">
+      <div class="phone"><div class="screen">
+        <div class="sb"><span>9:41</span><i></i></div>
+        <div class="ab">‹ &nbsp;Meeting</div>
+        <div class="bd">
+          <div class="card">
+            <div class="row"><b class="tt">Poultry farm expansion</b><div class="sp"></div><span class="chip navy">Scheduled</span></div>
+            <div class="sec">When</div>
+            <div style="font-weight:700; font-size:8.6px">Saturday 16 January 2027, 10:00</div>
+            <div class="sec">Where</div>
+            <div>Akwa, Douala. Your coordinator confirms the exact address by phone.</div>
+            <div class="sec">With</div>
+            <div>One verified investor. You exchange names and contacts there.</div>
+          </div>
+          <div class="card">
+            <b class="tt">Bring with you</b>
+            <div style="color:var(--muted); margin-top:2px">Your ID card, your full business plan and supporting documents.</div>
+          </div>
+          <div class="hint gold">Anything you agree, sign or pay after this meeting is between you and the investor. VentureBridge is not a party to it.</div>
+        </div>
+        <div class="nav"><span>Listing</span><span>Requests</span><span class="on">Meetings</span><span>Profile</span></div>
+      </div></div>
+      <figcaption><b>8. Meeting details</b>Date and place, set by the coordinator.</figcaption>
+    </figure>
+
+    <!-- Screen 9: investor requests -->
+    <figure class="ph">
+      <div class="phone"><div class="screen">
+        <div class="sb"><span>9:41</span><i></i></div>
+        <div class="ab">My requests</div>
+        <div class="bd">
+          <div class="card">
+            <b class="tt">Poultry farm expansion</b>
+            <div style="color:var(--muted)">Bafoussam · 3 500 000 FCFA</div>
+            <div style="margin-top:4px"><span class="chip navy">Meeting scheduled</span> <span style="color:var(--muted)">16 January</span></div>
+          </div>
+          <div class="card">
+            <b class="tt">Tailoring workshop, second site</b>
+            <div style="color:var(--muted)">Douala · 1 800 000 FCFA</div>
+            <div style="margin-top:4px"><span class="chip gold">Pending</span> <span style="color:var(--muted)">Waiting for the founder</span></div>
+          </div>
+          <div class="card">
+            <b class="tt">Cassava flour processing</b>
+            <div style="color:var(--muted)">Bertoua · 6 000 000 FCFA</div>
+            <div style="margin-top:4px"><span class="chip grey">Declined</span> <span style="color:var(--muted)">by the founder</span></div>
+          </div>
+          <div class="hint">You will get an email when a founder answers or a meeting is set.</div>
+        </div>
+        <div class="nav"><span>Listings</span><span class="on">Requests</span><span>Meetings</span><span>Profile</span></div>
+      </div></div>
+      <figcaption><b>9. Investor: my requests</b>Status of every request sent.</figcaption>
+    </figure>
+  </div>
+
+  <h2 style="break-before: page; margin-top:0">After the meeting</h2>
+  <p>Once an outcome is recorded, the platform's job for that match is done. Nothing that follows is tracked in the app: no contract, no payment, no repayment schedule and no reports.</p>
+
+  <table class="t steel">
+    <tr><th style="width:30%">Listing status</th><th>Meaning</th></tr>
+    <tr><td>Under review</td><td>Submitted by the founder and being screened. Not visible to investors.</td></tr>
+    <tr><td>Live</td><td>Approved and visible to verified investors. Interest requests can be sent.</td></tr>
+    <tr><td>Rejected</td><td>Not approved. The founder sees the reason.</td></tr>
+    <tr><td>Closed</td><td>Closed by the team after an agreement, once the founder confirms no more funding is needed. No longer shown to investors.</td></tr>
+  </table>
+
+  <table class="t navy">
+    <tr><th style="width:30%">Request status</th><th>Meaning</th></tr>
+    <tr><td>Pending</td><td>Sent by the investor and waiting for the founder's answer.</td></tr>
+    <tr><td>Declined</td><td>The founder said no. The investor is told, with no further detail.</td></tr>
+    <tr><td>Accepted</td><td>The founder said yes. The coordinator is arranging a meeting.</td></tr>
+    <tr><td>Meeting scheduled</td><td>Date and place are set and both sides have been told.</td></tr>
+    <tr><td>Another meeting needed</td><td>They met and want to meet again. The coordinator schedules the next meeting.</td></tr>
+    <tr><td>Agreed</td><td>They met and agreed to work together. They continue off the platform.</td></tr>
+    <tr><td>Not agreed</td><td>They met and decided not to go ahead. The request is closed.</td></tr>
+  </table>
+</section>
+
+<!-- ======================= 06 ======================= -->
+<section>
+  <div class="eyebrow">Section 06</div>
+  <h1>Screening</h1>
+  <p class="lead">Screening is the heart of the VentureBridge promise. Every application is reviewed against written criteria, with all required documents and an interview with the founder.</p>
+
+  <div class="two">
+    <div class="box a">
+      <h4>Idea-stage founders</h4>
+      <ul>
+        <li>Quality and realism of the business plan.</li>
+        <li>The founder's commitment, skills and experience.</li>
+        <li>A clear explanation of how the money will be used.</li>
+        <li>Interview with the founder.</li>
+      </ul>
+    </div>
+    <div class="box b">
+      <h4>Existing businesses</h4>
+      <ul>
+        <li>Verified revenue history, ideally two years.</li>
+        <li>Valid company registration documents.</li>
+        <li>A clear explanation of how the money will be used.</li>
+        <li>A requested amount that makes sense for the current size of the business.</li>
+        <li>Interview with the founder.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3 class="gold">Verifying documents, not just collecting them</h3>
+  <p>Expect forged IDs, invented financial statements and fake registration certificates. Prefer mobile-money or bank statements over self-prepared financial reports, check company registration against official records, and call references where possible.</p>
+
+  <h3 class="gold">Verifying investors</h3>
+  <p>Founders are trusting the platform too. Every investor passes an ID and selfie check and an age check, and provides source-of-funds documents that scale with the amount they plan to invest. An investor cannot see listings or send requests until the team has approved this verification.</p>
+
+  <h3 class="gold">Fair and accountable decisions</h3>
+  <ul>
+    <li>Every approval and rejection is recorded with the reviewer's name and reason.</li>
+    <li>Team members cannot send an interest request on a business they personally reviewed.</li>
+    <li>Screening capacity is limited by team size. Plan for a waiting list and show founders their application status.</li>
+  </ul>
+
+  <h2 style="break-before: page; margin-top:0">The back office</h2>
+  <p>The team works in a separate admin web app, used on a computer. Its main screen is the review queue.</p>
+
+  <div class="browser">
+    <div class="chrome"><i></i><i></i><i></i><span>admin.venturebridge.example / applications</span></div>
+    <div class="app">
+      <div class="side">
+        <div class="logo">VentureBridge</div>
+        <a class="on">Applications <em>6</em></a>
+        <a>Investors <em>3</em></a>
+        <a>Listings</a>
+        <a>Requests</a>
+        <a>Meetings <em>2</em></a>
+        <a>Audit log</a>
+        <a>Staff</a>
+      </div>
+      <div class="main">
+        <h5>Applications: review queue</h5>
+        <div style="color:var(--muted)">Oldest first. Every decision is saved with your name and a reason.</div>
+        <table>
+          <tr><th>Ref</th><th>Business</th><th>Founder type</th><th>Submitted</th><th>Status</th><th>Reviewer</th></tr>
+          <tr><td><b>APP-0142</b></td><td>Poultry farm expansion</td><td>Company</td><td>2 Dec</td><td><span class="chip gold">Interview scheduled</span></td><td>Reviewer A</td></tr>
+          <tr><td><b>APP-0143</b></td><td>Cassava flour processing</td><td>Individual</td><td>3 Dec</td><td><span class="chip">Under review</span></td><td>Reviewer B</td></tr>
+          <tr><td><b>APP-0144</b></td><td>Phone repair kiosk network</td><td>Individual</td><td>5 Dec</td><td><span class="chip">Under review</span></td><td>Reviewer A</td></tr>
+          <tr><td><b>APP-0145</b></td><td>Tailoring workshop, second site</td><td>Company</td><td>7 Dec</td><td><span class="chip grey">Submitted</span></td><td>Unassigned</td></tr>
+          <tr><td><b>APP-0146</b></td><td>Cold storage for fish sellers</td><td>Individual</td><td>9 Dec</td><td><span class="chip grey">Submitted</span></td><td>Unassigned</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+  <figcaption class="wide"><b>10. Back office: review queue.</b> Illustrative mockup with invented data.</figcaption>
+
+  <table class="t steel">
+    <tr><th style="width:22%">Area</th><th>What the team does there</th></tr>
+    <tr><td>Applications</td><td>Review founder applications: open documents, tick the checklist, schedule the interview, record notes, approve or reject with a reason.</td></tr>
+    <tr><td>Investors</td><td>Check ID, selfie, age and source-of-funds documents, then approve or reject the verification.</td></tr>
+    <tr><td>Listings</td><td>See live and closed listings. Close a listing once the founder confirms no more funding is needed.</td></tr>
+    <tr><td>Requests</td><td>See every interest request and its status.</td></tr>
+    <tr><td>Meetings</td><td>Pick up accepted requests, contact both sides, set the date and place, record the outcome.</td></tr>
+    <tr><td>Audit log</td><td>See who viewed, approved or changed what, and when.</td></tr>
+    <tr><td>Staff</td><td>Create staff accounts and set what each one may do.</td></tr>
+  </table>
+</section>
+
+<!-- ======================= 07 ======================= -->
+<section>
+  <div class="eyebrow">Section 07</div>
+  <h1>Authentication and access</h1>
+  <p class="lead">Founders and investors sign in with their email address and a password. A phone number is collected for contact, but it is not used to sign in.</p>
+
+  <table class="t steel">
+    <tr><th style="width:24%">Area</th><th>Decision</th></tr>
+    <tr><td>Sign-in</td><td>Email address and password. No SMS codes, so there is no per-message cost.</td></tr>
+    <tr><td>Email confirmation</td><td>A link sent by email must be opened before the account can do anything else.</td></tr>
+    <tr><td>Phone number</td><td>Collected at sign-up as contact information. The team uses it to arrange interviews and meetings.</td></tr>
+    <tr><td>Password reset</td><td>A reset link sent to the confirmed email address, valid for a short time.</td></tr>
+    <tr><td>Sensitive actions</td><td>The password is asked for again before changing the email address, phone number or password.</td></tr>
+    <tr><td>Identity</td><td>ID card photo and selfie for every founder and investor. One verified identity may hold one founder and one investor account.</td></tr>
+    <tr><td>Age</td><td>Minimum age of 20, pending legal confirmation (civil majority may be 21).</td></tr>
+  </table>
+
+  <h2 style="break-before: page; margin-top:0">Risks of email sign-in and how to handle them</h2>
+  <table class="t navy">
+    <tr><th style="width:28%">Risk</th><th>Protection</th></tr>
+    <tr><td>Weak or reused passwords</td><td>Require a minimum length, refuse the most common passwords, and limit repeated sign-in attempts.</td></tr>
+    <tr><td>Someone else gets into the account</td><td>Send an email alert when the account is opened on a new device, and offer “sign out everywhere”.</td></tr>
+    <tr><td>Lost access to the email address</td><td>Recovery goes through the VentureBridge team with ID re-verification, never an automatic reset.</td></tr>
+    <tr><td>Emails that do not arrive</td><td>Use a reliable email provider, let users resend the link, and show clearly which address it was sent to.</td></tr>
+    <tr><td>Users who rarely check email</td><td>Show every notification inside the app as well. SMS or WhatsApp alerts can be added later.</td></tr>
+  </table>
+
+  <h2>Team permissions</h2>
+  <p>Staff accounts in the admin back office have separate permission levels, so each person can only do what their role requires.</p>
+  <table class="t steel">
+    <tr><th style="width:28%">Staff role</th><th>Can do</th></tr>
+    <tr><td>Screening reviewer</td><td>Review founder applications and investor verifications, record interview notes, approve or reject.</td></tr>
+    <tr><td>Meeting coordinator</td><td>See accepted requests, contact both sides, schedule meetings, record outcomes, close listings after agreement.</td></tr>
+    <tr><td>Super admin</td><td>Manage staff accounts and permissions, account recovery, platform settings, and the audit log.</td></tr>
+  </table>
+</section>
+
+<!-- ======================= 08 ======================= -->
+<section>
+  <div class="eyebrow">Section 08</div>
+  <h1>Data and storage</h1>
+  <p class="lead">Most of what VentureBridge Global stores is sensitive: identities, financial documents and business plans. Access is restricted and every view of a sensitive document is logged.</p>
+
+  <table class="t steel">
+    <tr><th style="width:22%">Data</th><th style="width:43%">Contents</th><th>Who can see it</th></tr>
+    <tr><td>Users and identities</td><td>Email, phone, ID photos, selfies, verification status, role.</td><td>The user and authorised staff.</td></tr>
+    <tr><td>Source of funds</td><td>Payslips, bank or mobile-money statements.</td><td>Authorised staff only.</td></tr>
+    <tr><td>Applications</td><td>Business plans, registration documents, financial history, interview notes, decisions.</td><td>The founder and screening staff. Never investors.</td></tr>
+    <tr><td>Listings</td><td>Summary, amount, accepted deal types, status.</td><td>Verified investors.</td></tr>
+    <tr><td>Interest requests</td><td>Listing, investor, status (pending, accepted, declined), dates.</td><td>The investor, staff, and the founder without the investor's identity.</td></tr>
+    <tr><td>Meetings</td><td>Date, place, attendees, outcome.</td><td>Founder, investor and staff.</td></tr>
+    <tr><td>Audit log</td><td>Who viewed, approved or changed what, and when.</td><td>Super admin.</td></tr>
+  </table>
+
+  <h2>Protecting documents</h2>
+  <ul>
+    <li>Stored in private, encrypted file storage, never in a public folder.</li>
+    <li>Opened by staff through links that expire after a few minutes, with every access logged.</li>
+    <li>Full business plans and financial documents are never shown to investors in the app. The founder shares them in person at the meeting.</li>
+    <li>Source-of-funds documents are never shown to founders.</li>
+  </ul>
+
+  <h3 class="gold">Retention</h3>
+  <p>Delete rejected applicants' documents after a fixed period. Decide how long to keep identity and source-of-funds documents for closed listings and inactive accounts. Exact periods depend on legal advice.</p>
+</section>
+
+<!-- ======================= 09 ======================= -->
+<section>
+  <div class="eyebrow">Section 09</div>
+  <h1>Money and revenue</h1>
+  <p class="lead">No money moves through VentureBridge Global in version 1, and the platform does not earn money yet. It connects the two sides and leaves the rest to them.</p>
+
+  <h2>How money moves</h2>
+  <p>It does not move on the platform. The investor and the founder agree how and when money changes hands, and do it between themselves by whatever means they choose. The app never asks for bank details or mobile-money account details, never shows a payment screen, and never records that a payment was made.</p>
+
+  <h2>How VentureBridge Global earns money</h2>
+  <p>Not in version 1. Signing up, applying, listing and sending requests are all free. How the platform generates income is decided after the first version is live and real founders and investors are using it.</p>
+
+  <div class="two">
+    <div class="box a">
+      <h4>What this removes from the build</h4>
+      <ul>
+        <li>Payment partner integration</li>
+        <li>Ledger and reconciliation</li>
+        <li>Fee calculation and collection</li>
+        <li>Contract storage and tracking</li>
+        <li>Repayment and report schedules</li>
+        <li>Late-payment reminders and escalation</li>
+        <li>The finance staff role</li>
+      </ul>
+    </div>
+    <div class="box b">
+      <h4>What it makes more important</h4>
+      <ul>
+        <li>Screening quality, since it is the only protection the platform offers.</li>
+        <li>Clear wording that VentureBridge Global is not a party to any deal and cannot recover money.</li>
+        <li>Recording meeting outcomes, the only signal of whether the platform is working.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="callout">
+    <b>Keep the door open for revenue later</b>
+    Because income is to be decided after launch, version 1 should record the things any future model would need: how many listings go live, how many requests each receives, how many meetings happen and how many end in “agreed”. These numbers cost little to keep and will show which model is realistic.
+  </div>
+</section>
+
+<!-- ======================= 10 ======================= -->
+<section>
+  <div class="eyebrow">Section 10</div>
+  <h1>Technical architecture</h1>
+  <p class="lead">A TypeScript stack from end to end, chosen to match the developer's existing skills. Version 1 ships as a web app designed for phone screens; the same code is packaged for the app stores later.</p>
+
+  <table class="t steel">
+    <tr><th style="width:21%">Layer</th><th style="width:30%">Choice</th><th>Why</th></tr>
+    <tr><td>Web app (phones)</td><td>Ionic with Angular</td><td>Runs in the phone's browser now. The same codebase can be packaged for the Play Store and App Store later.</td></tr>
+    <tr><td>Admin back office</td><td>Angular web app</td><td>Same skills and shared components as the main app.</td></tr>
+    <tr><td>Backend API</td><td>NestJS (Node.js)</td><td>Mirrors Angular's structure. Shared TypeScript types between app and API catch mistakes early.</td></tr>
+    <tr><td>Database</td><td>PostgreSQL</td><td>Constraints and transactions keep listing, request and meeting states consistent.</td></tr>
+    <tr><td>Background jobs</td><td>NestJS scheduler, BullMQ with Redis</td><td>Sending emails reliably, meeting reminders, and tidying up requests that are never answered.</td></tr>
+    <tr><td>File storage</td><td>Private S3-compatible storage</td><td>Encrypted documents served to staff through expiring links.</td></tr>
+    <tr><td>Messaging</td><td>Transactional email provider</td><td>Confirmation links, password resets and status alerts. SMS or WhatsApp can be added later.</td></tr>
+    <tr><td>Hosting</td><td>To be decided</td><td>Depends on legal advice about storing personal data outside Cameroon.</td></tr>
+  </table>
+
+  <h2>How the pieces connect</h2>
+  <div class="arch">
+    <div class="r">
+      <div class="n navy"><b>Web app</b>Founders and investors, in the phone's browser</div>
+      <div class="n navy"><b>Admin back office</b>The VentureBridge team, on a computer</div>
+    </div>
+    <div class="arrow">▼</div>
+    <div class="r"><div class="n gold"><b>Backend API</b>NestJS. Every rule about who may see or do what is enforced here.</div></div>
+    <div class="arrow">▼</div>
+    <div class="r">
+      <div class="n"><b>PostgreSQL</b>Users, listings, requests, meetings, audit log</div>
+      <div class="n"><b>Private file storage</b>ID photos, selfies, business and financial documents</div>
+      <div class="n"><b>Jobs and Redis</b>Email queue, reminders, tidying old requests</div>
+      <div class="n"><b>Email provider</b>Confirmation links, resets, alerts</div>
+    </div>
+  </div>
+
+  <h3 class="gold" style="break-before: page; margin-top:0">Designing for Cameroonian conditions</h3>
+  <p>Many users will have lower-cost Android phones and expensive mobile data. Keep the app light, compress images before upload, and handle weak connections carefully: a user must never be left unsure whether a document was uploaded or a request was sent. The app must support both French and English from launch.</p>
+
+  <h2>The three hardest parts</h2>
+  <table class="t navy">
+    <tr><th style="width:34%">Component</th><th>Why it is hard</th></tr>
+    <tr><td>1. Identity and document handling</td><td>Large photos and PDFs uploaded over weak connections, stored privately, opened only by the right staff through expiring links, with every view logged.</td></tr>
+    <tr><td>2. Listing, request and meeting states</td><td>Each moves through defined states with clear rules: who may act, what the other side sees, and what happens to open requests when a listing closes.</td></tr>
+    <tr><td>3. Admin back office</td><td>Review queues, document viewer, checklists, interview scheduling, meeting scheduling and outcomes, permissions and audit logs. It can take as much work as the public app.</td></tr>
+  </table>
+</section>
+
+<!-- ======================= 11 ======================= -->
+<section>
+  <div class="eyebrow">Section 11</div>
+  <h1>Scope</h1>
+  <p class="lead">Version 1 is focused and coherent. Everything outside it is a deliberate choice, not an oversight.</p>
+
+  <div class="two">
+    <div class="box a">
+      <h4>In version 1</h4>
+      <ul>
+        <li>Web app designed for phone screens</li>
+        <li>Email and password sign-in</li>
+        <li>Founder and investor onboarding with ID verification</li>
+        <li>Tiered source-of-funds checks for investors</li>
+        <li>Screening with documents and an interview</li>
+        <li>Standardised summary listings</li>
+        <li>Loan and profit-sharing as deal-type labels</li>
+        <li>Interest requests, accepted or declined by the founder</li>
+        <li>Several accepted requests per listing</li>
+        <li>In-person meetings arranged by the team, with outcomes recorded</li>
+        <li>Listings closed by the team after agreement</li>
+        <li>Admin back office with permissions and audit log</li>
+        <li>French and English</li>
+      </ul>
+    </div>
+    <div class="box c">
+      <h4>Deliberately out of version 1</h4>
+      <ul>
+        <li>Any payment, transfer or holding of funds</li>
+        <li>Fees or any other revenue</li>
+        <li>Contracts, signing or contract storage</li>
+        <li>Repayment tracking, accountability reports and escalation</li>
+        <li>Structured offers and negotiation in the app</li>
+        <li>Full business documents shown to investors in the app</li>
+        <li>In-app chat between founders and investors</li>
+        <li>Equity deals</li>
+        <li>Guarantor checks</li>
+        <li>SMS or WhatsApp sign-in and alerts</li>
+        <li>Play Store and App Store releases</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 12 ======================= -->
+<section>
+  <div class="eyebrow">Section 12</div>
+  <h1>Build plan</h1>
+  <p class="lead">With one developer, launch the web app first and get real users on it. Store releases and a revenue model follow once the first version has proved itself.</p>
+
+  <div class="two">
+    <div class="box a">
+      <h4>Version 1: web app</h4>
+      <ul>
+        <li>Web app for founders and investors, designed for phone screens.</li>
+        <li>Admin back office for the team.</li>
+        <li>The team arranges interviews and meetings by phone; the app records them.</li>
+        <li>Email and in-app notifications.</li>
+      </ul>
+    </div>
+    <div class="box b">
+      <h4>After version 1</h4>
+      <ul>
+        <li>Decide how the platform earns money, using real usage figures.</li>
+        <li>Open developer accounts and release on the Play Store, then the App Store, from the same codebase.</li>
+        <li>SMS or WhatsApp notifications if email proves too weak.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3 class="gold">Suggested order of work for version 1</h3>
+  <ol class="steps">
+    <li><div><b>Foundations</b>Project setup, database schema, email and password sign-in with email confirmation, user roles and staff permissions, French and English.</div></li>
+    <li><div><b>Onboarding and verification</b>Founder and investor sign-up, ID and selfie upload to private storage, source-of-funds upload, admin queue for investor verification.</div></li>
+    <li><div><b>Applications and screening</b>Founder application and summary template, admin review queue, interview scheduling and notes, approve or reject with a reason, application status for founders.</div></li>
+    <li><div><b>Listings and interest requests</b>Summary listings, filtering by deal type, “I'm interested”, founder accept or decline, request status for investors.</div></li>
+    <li><div><b>Meetings and closing</b>Meeting scheduling and outcomes in the back office, meeting details for both sides, closing listings after agreement, audit log, usage figures.</div></li>
+  </ol>
+</section>
+
+<!-- ======================= 13 ======================= -->
+<section>
+  <div class="eyebrow">Section 13</div>
+  <h1>Legal checklist</h1>
+  <p class="lead">Handling no money removes the heaviest legal questions, but not all of them. These should be answered by a Cameroonian business lawyer before real users are invited.</p>
+
+  <table class="t navy">
+    <tr><th style="width:25%">Topic</th><th>Question to ask</th></tr>
+    <tr><td>Platform licensing</td><td>Does a platform that only introduces founders to investors, and never handles funds, need approval from COSUMAF or COBAC? Is there a crowdfunding or intermediary framework in force in the CEMAC zone that covers introductions?</td></tr>
+    <tr><td>Liability</td><td>If a deal made after a VentureBridge meeting goes wrong, what exposure does the platform have? What must the terms of use say so that VentureBridge Global is clearly not a party to the deal?</td></tr>
+    <tr><td>Staff at meetings</td><td>Does having a staff member arrange or attend the meeting create any responsibility for what is agreed there?</td></tr>
+    <tr><td>Minimum age</td><td>Is the age to sign binding contracts 20 or 21?</td></tr>
+    <tr><td>Anti-money laundering</td><td>Does VentureBridge Global have reporting obligations to ANIF when it only introduces the parties? What source-of-funds checks are appropriate, and must they be kept?</td></tr>
+    <tr><td>Data protection</td><td>Does VentureBridge Global need to register with or notify an authority? May data be stored on servers outside Cameroon? How long may ID and financial documents be kept?</td></tr>
+    <tr><td>Investor wording</td><td>Approved wording for risk warnings and for the description of screening, so it is never read as a guarantee.</td></tr>
+    <tr><td>Future revenue</td><td>Which ways of earning money (listing fees, subscriptions, success fees) would change the licensing answer above?</td></tr>
+  </table>
+</section>
+
+<!-- ======================= 14 ======================= -->
+<section>
+  <div class="eyebrow">Section 14</div>
+  <h1>Open decisions</h1>
+  <p class="lead">Choices that are still open. Each one affects the build, so settle them before the related feature is developed. Recommendations are suggestions only.</p>
+
+  <h2 style="margin-top:6px">Requests and meetings</h2>
+  <table class="t steel">
+    <tr><th style="width:27%">Decision</th><th style="width:36%">Options</th><th>Recommendation</th></tr>
+    <tr><td>What a founder sees on a request</td><td>Nothing but “a verified investor”, or also preferred deal type and typical amount</td><td>Show deal type and typical amount, never the name</td></tr>
+    <tr><td>Message with a request</td><td>No message, or a short optional note from the investor</td><td>No message in version 1, to keep contact off the app</td></tr>
+    <tr><td>Unanswered requests</td><td>Stay pending for ever, or expire after a number of days</td><td>Expire after around 14 days, adjust after launch</td></tr>
+    <tr><td>Request limits</td><td>Unlimited, or a cap on open requests per investor</td><td>A modest cap, so investors only request what they mean</td></tr>
+    <tr><td>Staff at the meeting</td><td>Staff only schedule it, or a staff member attends</td><td>Per legal advice</td></tr>
+    <tr><td>Meeting place</td><td>A VentureBridge location, or a public place agreed by phone</td><td>Decide with the team; affects which towns can be served</td></tr>
+    <tr><td>Listing lifetime</td><td>Live until closed, or expires and must be renewed</td><td>Review listings with no activity after a set period</td></tr>
+    <tr><td>Active or passive partner</td><td>Shown on profit-sharing listings, or left to the meeting</td><td>Leave to the meeting in version 1</td></tr>
+  </table>
+
+  <h2 style="break-before: page; margin-top:0">Rules, suppliers and revenue</h2>
+  <table class="t navy">
+    <tr><th style="width:27%">Decision</th><th style="width:36%">Options</th><th>Recommendation</th></tr>
+    <tr><td>Contract templates</td><td>Offer sample loan and profit-sharing contracts, or none</td><td>Per legal advice</td></tr>
+    <tr><td>Source-of-funds thresholds</td><td>Amounts that trigger each level of checks</td><td>Set with the lawyer</td></tr>
+    <tr><td>Minimum age</td><td>20 or 21</td><td>Per legal advice</td></tr>
+    <tr><td>Data retention</td><td>How long to keep rejected and closed files</td><td>Per legal advice</td></tr>
+    <tr><td>Email provider and hosting</td><td>Which services to use</td><td>Choose once the data-location question is answered</td></tr>
+    <tr><td>Revenue model</td><td>Listing fee, subscription, success fee or other</td><td>Decide after version 1 is live</td></tr>
+  </table>
+
+  <div class="next">
+    <h4>Next step</h4>
+    <p>Settle the open decisions that affect the first two build steps (request rules can wait), then start on foundations: project setup, database schema and email sign-in. Book a meeting with a Cameroonian business lawyer to work through Section 13 in parallel.</p>
+  </div>
+</section>
+
+</body>
+</html>

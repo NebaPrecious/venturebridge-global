@@ -1,0 +1,131 @@
+@use 'type' as *;
+
+.welcome-content {
+  --background: var(--vb-inverse);
+}
+
+.welcome {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-height: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: env(safe-area-inset-top) var(--vb-space-4) calc(var(--vb-space-6) + env(safe-area-inset-bottom));
+}
+
+.language {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--vb-space-1);
+  color: var(--vb-inverse-muted);
+
+  ion-icon {
+    font-size: 20px;
+  }
+}
+
+.language-option {
+  @include vb-type(label);
+
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--vb-radius-sm);
+  background: transparent;
+  color: var(--vb-inverse-muted);
+  cursor: pointer;
+  transition: color var(--vb-duration);
+
+  &[aria-pressed='true'] {
+    color: var(--vb-inverse-foreground);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--vb-focus-ring);
+  }
+}
+
+.language-divider {
+  width: 1px;
+  height: 16px;
+  background: var(--vb-inverse-muted);
+}
+
+.brand {
+  padding-top: var(--vb-space-12);
+}
+
+.title {
+  @include vb-type(display);
+
+  display: flex;
+  flex-direction: column;
+  margin: var(--vb-space-6) 0 0;
+  color: var(--vb-inverse-foreground);
+}
+
+.title-accent {
+  color: var(--vb-gold);
+}
+
+.tagline {
+  @include vb-type(body);
+
+  max-width: 32ch;
+  margin: var(--vb-space-4) 0 0;
+  color: var(--vb-inverse-muted);
+}
+
+.rule {
+  width: 64px;
+  height: 2px;
+  margin-top: var(--vb-space-6);
+  background: var(--vb-gold);
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--vb-space-3);
+  margin-top: auto;
+  padding-top: var(--vb-space-12);
+}
+
+.action {
+  @include vb-type(label);
+
+  --border-radius: var(--vb-radius-md);
+  --box-shadow: none;
+  --padding-start: var(--vb-space-4);
+  --padding-end: var(--vb-space-4);
+  --transition: background-color var(--vb-duration);
+
+  height: 48px;
+  margin: 0;
+  text-transform: none;
+
+  &::part(native):focus-visible,
+  &.ion-focused::part(native) {
+    box-shadow: var(--vb-focus-ring);
+  }
+}
+
+.action-primary {
+  --background: var(--vb-inverse-foreground);
+  --background-hover: var(--vb-inverse-foreground);
+  --background-activated: var(--vb-inverse-foreground);
+  --background-focused: var(--vb-inverse-foreground);
+  --color: var(--vb-inverse);
+}
+
+.action-secondary {
+  --background: transparent;
+  --border-color: var(--vb-inverse-muted);
+  --border-width: 1px;
+  --border-style: solid;
+  --color: var(--vb-inverse-foreground);
+}

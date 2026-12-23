@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>VentureBridge Global</title>
+    <base href="/" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <link rel="icon" type="image/x-icon" href="favicon.ico" />
+    <script>
+      // Apply a stored light/dark choice before the first paint, so dark phones never flash light.
+      // With no stored choice, the CSS media query follows the phone setting.
+      (function () {
+        try {
+          var theme = window.localStorage.getItem('vb.theme');
+          if (theme === 'dark') document.documentElement.classList.add('vb-dark');
+          if (theme === 'light') document.documentElement.classList.add('vb-light');
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <vb-root></vb-root>
+  </body>
+</html>

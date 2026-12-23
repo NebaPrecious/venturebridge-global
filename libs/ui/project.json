@@ -1,0 +1,19 @@
+{
+  "name": "ui",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/ui/src",
+  "prefix": "vb",
+  "projectType": "library",
+  "tags": ["type:ui", "scope:shared"],
+  "// targets": "to see all targets run: nx show project ui --web",
+  "targets": {
+    "stylelint": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "inputs": ["{projectRoot}/**/*.scss", "{workspaceRoot}/.stylelintrc.json"],
+      "options": {
+        "command": "stylelint \"{projectRoot}/**/*.scss\" --max-warnings 0"
+      }
+    }
+  }
+}

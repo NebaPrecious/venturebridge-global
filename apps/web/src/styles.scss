@@ -1,0 +1,14 @@
+// Global styles for the web app: Ionic core CSS, brand fonts, tokens and the Ionic mapping.
+@use 'fonts';
+@use 'tokens';
+@use './theme/ionic';
+@use '@ionic/angular/css/core';
+@use '@ionic/angular/css/normalize';
+@use '@ionic/angular/css/structure';
+@use '@ionic/angular/css/typography';
+
+body {
+  font-family: var(--vb-font-sans);
+  background: var(--vb-background);
+  color: var(--vb-text-primary);
+}

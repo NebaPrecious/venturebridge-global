@@ -1,0 +1,22 @@
+{
+  "extends": ["stylelint-config-standard-scss"],
+  "rules": {
+    "color-no-hex": true,
+    "color-named": "never",
+    "function-disallowed-list": ["rgb", "rgba", "hsl", "hsla"],
+    "selector-type-no-unknown": [true, { "ignore": ["custom-elements"] }]
+  },
+  "overrides": [
+    {
+      "files": ["libs/ui/src/styles/_tokens.scss"],
+      "rules": {
+        "color-no-hex": null,
+        "function-disallowed-list": null,
+        "color-function-notation": null,
+        "color-function-alias-notation": null,
+        "alpha-value-notation": null,
+        "color-hex-length": null
+      }
+    }
+  ]
+}

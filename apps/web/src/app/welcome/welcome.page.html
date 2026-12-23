@@ -1,0 +1,45 @@
+<ion-content class="welcome-content" [fullscreen]="true">
+  <div class="welcome">
+    <div class="language" role="group" [attr.aria-label]="'welcome.languageSwitch' | transloco">
+      <ion-icon name="language-outline" aria-hidden="true" />
+      <button
+        type="button"
+        class="language-option"
+        [attr.aria-pressed]="language() === 'en'"
+        [attr.aria-label]="'welcome.languageEnglish' | transloco"
+        (click)="selectLanguage('en')"
+      >
+        EN
+      </button>
+      <span class="language-divider" aria-hidden="true"></span>
+      <button
+        type="button"
+        class="language-option"
+        [attr.aria-pressed]="language() === 'fr'"
+        [attr.aria-label]="'welcome.languageFrench' | transloco"
+        (click)="selectLanguage('fr')"
+      >
+        FR
+      </button>
+    </div>
+
+    <div class="brand">
+      <vb-logo [label]="'welcome.logoLabel' | transloco" />
+      <h1 class="title">
+        <span>VentureBridge</span>
+        <span class="title-accent">Global</span>
+      </h1>
+      <p class="tagline">{{ 'welcome.tagline' | transloco }}</p>
+      <div class="rule" aria-hidden="true"></div>
+    </div>
+
+    <div class="actions">
+      <ion-button class="action action-primary" expand="block">
+        {{ 'welcome.createAccount' | transloco }}
+      </ion-button>
+      <ion-button class="action action-secondary" expand="block" fill="outline">
+        {{ 'welcome.signIn' | transloco }}
+      </ion-button>
+    </div>
+  </div>
+</ion-content>

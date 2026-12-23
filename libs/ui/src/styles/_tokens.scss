@@ -1,0 +1,164 @@
+// Design tokens for VentureBridge Global. Values are copied exactly from context/ui-context.md.
+// This is the ONLY file allowed to contain colour literals (hex, rgb, rgba).
+// libs/ui/src/styles/tokens.spec.ts fails if anything here drifts from ui-context.md.
+
+:root {
+  /* Colours: light */
+  --vb-background: #f7f5f0;
+  --vb-surface: #ffffff;
+  --vb-surface-secondary: #f1eee7;
+  --vb-overlay: rgba(11, 31, 58, 0.5);
+  --vb-border: #e3dfd5;
+  --vb-border-light: #edeae2;
+  --vb-border-strong: #868c96;
+  --vb-text-primary: #1c2430;
+  --vb-text-secondary: #4a5361;
+  --vb-text-muted: #5f6875;
+  --vb-text-disabled: #a3a9b2;
+  --vb-primary: #0b1f3a;
+  --vb-primary-hover: #15345e;
+  --vb-primary-light: #e8edf4;
+  --vb-primary-foreground: #ffffff;
+  --vb-steel: #2f6c7e;
+  --vb-steel-hover: #24586a;
+  --vb-steel-light: #e4eff1;
+  --vb-steel-text: #245868;
+  --vb-steel-foreground: #ffffff;
+  --vb-gold: #c9a227;
+  --vb-gold-light: #f7efd6;
+  --vb-gold-foreground: #6b5410;
+  --vb-inverse: #0b1f3a;
+  --vb-inverse-foreground: #ffffff;
+  --vb-inverse-muted: #aebbcb;
+  --vb-success: #1e7a4c;
+  --vb-success-light: #e2f3e9;
+  --vb-success-foreground: #17603b;
+  --vb-info: #2b5c9e;
+  --vb-info-light: #e6eef8;
+  --vb-info-foreground: #214c85;
+  --vb-warning: #b45309;
+  --vb-warning-light: #fcf0dc;
+  --vb-warning-foreground: #8a430a;
+  --vb-error: #b42318;
+  --vb-error-light: #fdecea;
+  --vb-error-foreground: #912018;
+  --vb-neutral-light: #eceef2;
+  --vb-neutral-foreground: #4a5361;
+  --vb-on-solid: #ffffff;
+  --vb-shadow-sm: 0 1px 2px rgba(11, 31, 58, 0.06);
+  --vb-shadow-md: 0 8px 24px rgba(11, 31, 58, 0.12);
+
+  /* Ionic needs comma-separated RGB triplets. Kept in step with the hex values above (checked by tokens.spec.ts). */
+  --vb-background-rgb: 247, 245, 240;
+  --vb-text-primary-rgb: 28, 36, 48;
+  --vb-primary-rgb: 11, 31, 58;
+  --vb-primary-foreground-rgb: 255, 255, 255;
+  --vb-steel-rgb: 47, 108, 126;
+  --vb-steel-foreground-rgb: 255, 255, 255;
+  --vb-success-rgb: 30, 122, 76;
+  --vb-warning-rgb: 180, 83, 9;
+  --vb-error-rgb: 180, 35, 24;
+  --vb-on-solid-rgb: 255, 255, 255;
+
+  /* Radius, spacing, motion (same in both modes) */
+  --vb-radius-sm: 6px;
+  --vb-radius-md: 10px;
+  --vb-radius-lg: 14px;
+  --vb-radius-xl: 20px;
+  --vb-radius-full: 9999px;
+  --vb-space-1: 4px;
+  --vb-space-2: 8px;
+  --vb-space-3: 12px;
+  --vb-space-4: 16px;
+  --vb-space-5: 20px;
+  --vb-space-6: 24px;
+  --vb-space-8: 32px;
+  --vb-space-12: 48px;
+  --vb-duration: 160ms;
+
+  /* Typography */
+  --vb-font-serif: 'Fraunces Variable', georgia, 'Times New Roman', serif;
+  --vb-font-sans: 'Plus Jakarta Sans Variable', system-ui, 'Segoe UI', roboto, sans-serif;
+
+  /* Focus ring: 3px steel at 40% opacity plus a 1px steel outline */
+  --vb-focus-ring: 0 0 0 1px var(--vb-steel), 0 0 0 4px color-mix(in srgb, var(--vb-steel) 40%, transparent);
+
+  color-scheme: light;
+}
+
+// Dark values, applied two ways. Both blocks must stay identical (checked by tokens.spec.ts).
+@mixin vb-dark-tokens {
+  --vb-background: #0a1626;
+  --vb-surface: #0f2035;
+  --vb-surface-secondary: #162a43;
+  --vb-overlay: rgba(0, 0, 0, 0.6);
+  --vb-border: #243a55;
+  --vb-border-light: #1b3049;
+  --vb-border-strong: #71859f;
+  --vb-text-primary: #eef2f7;
+  --vb-text-secondary: #bac5d3;
+  --vb-text-muted: #93a3b8;
+  --vb-text-disabled: #5a6b80;
+  --vb-primary: #e3eaf3;
+  --vb-primary-hover: #c8d5e5;
+  --vb-primary-light: #1d3553;
+  --vb-primary-foreground: #0b1f3a;
+  --vb-steel: #5db0c4;
+  --vb-steel-hover: #7cc3d4;
+  --vb-steel-light: #12333e;
+  --vb-steel-text: #8ccbda;
+  --vb-steel-foreground: #06222a;
+  --vb-gold: #d9b64a;
+  --vb-gold-light: #3a2f0e;
+  --vb-gold-foreground: #ebcf7a;
+  --vb-inverse: #06101d;
+  --vb-inverse-foreground: #eef2f7;
+  --vb-inverse-muted: #93a3b8;
+  --vb-success: #4cc48e;
+  --vb-success-light: #10331f;
+  --vb-success-foreground: #86ddb4;
+  --vb-info: #73a9ee;
+  --vb-info-light: #122a49;
+  --vb-info-foreground: #a9c9f4;
+  --vb-warning: #f0a04b;
+  --vb-warning-light: #3b260e;
+  --vb-warning-foreground: #f6c38a;
+  --vb-error: #f07467;
+  --vb-error-light: #3f1714;
+  --vb-error-foreground: #f9a89f;
+  --vb-neutral-light: #1e3049;
+  --vb-neutral-foreground: #bac5d3;
+  --vb-on-solid: #0a1626;
+  --vb-shadow-sm: none;
+  --vb-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+
+  /* Ionic needs comma-separated RGB triplets. Kept in step with the hex values above (checked by tokens.spec.ts). */
+  --vb-background-rgb: 10, 22, 38;
+  --vb-text-primary-rgb: 238, 242, 247;
+  --vb-primary-rgb: 227, 234, 243;
+  --vb-primary-foreground-rgb: 11, 31, 58;
+  --vb-steel-rgb: 93, 176, 196;
+  --vb-steel-foreground-rgb: 6, 34, 42;
+  --vb-success-rgb: 76, 196, 142;
+  --vb-warning-rgb: 240, 160, 75;
+  --vb-error-rgb: 240, 116, 103;
+  --vb-on-solid-rgb: 10, 22, 38;
+
+  color-scheme: dark;
+}
+
+:root.vb-dark {
+  @include vb-dark-tokens;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(.vb-light) {
+    @include vb-dark-tokens;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --vb-duration: 0ms;
+  }
+}

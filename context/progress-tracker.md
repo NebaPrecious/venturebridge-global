@@ -1,0 +1,175 @@
+<!-- Progress tracker: live build status for VentureBridge Global. Read it first at the start of every session; update it at the end of every unit (see ai-workflow-rules.md, Section 6). -->
+
+# Progress Tracker
+
+Update this file after every meaningful implementation change.
+
+**Last updated:** 2026-12-23
+**Overall status:** Unit 01 of 37 complete (Nx workspace and Welcome screen). `library-docs.md` and `ui-rules.md` are still templates.
+
+### How to update this file
+
+- **Before you start a unit,** move it from **Next Up** to **In Progress** and state it in one sentence.
+- **When the unit passes the Section 7 checklist in `ai-workflow-rules.md`,** move it to **Completed** with the date and the main files changed.
+- Add anything you could not finish or verify to **Blocked** or **Known Issues**. Never leave it out.
+- Add new undecided items to **Open Questions**. When the user decides one, move it to **Architecture Decisions** with the date.
+- If the user told you to proceed without an answer, record what you assumed under **Assumptions**.
+- Add a dated entry at the top of **Session Notes**. Keep the last 5 sessions and delete older ones.
+- Write facts, not plans. Use dates as `YYYY-MM-DD`.
+
+---
+
+## Current Phase
+
+- **Phase 1: Foundations** (`specs/00-build-plan.md` Units 01–07). The context files are written, except `library-docs.md` and `ui-rules.md`.
+
+## Current Goal
+
+- Next build unit: Unit 02, Member sign-up (API). It needs Docker and the shared-or-separate sign-in decision first.
+
+## Context Files Status
+
+| File | Status |
+| --- | --- |
+| `project-overview.md` | Done (2026-12-23) |
+| `architecture.md` | Done (2026-12-23) |
+| `code-standards.md` | Done (2026-12-23) |
+| `ai-workflow-rules.md` | Done (2026-12-23) |
+| `ui-context.md` | Done (2026-12-23). Replaces the deleted `ui-tokens.md`. |
+| `progress-tracker.md` | Done (2026-12-23) |
+| `specs/00-build-plan.md` | Done (2026-12-23). The build plan: 37 units in build order. |
+| `build-plan.md` | Unfilled template, kept on purpose by the user (2026-12-23). **The real plan is `specs/00-build-plan.md`.** |
+| `library-docs.md` | **Template, not filled** |
+| `ui-rules.md` | **Template, not filled.** It is still written for Tailwind and Next.js, so rewrite it for Ionic, Angular and SCSS. |
+| `ui-registry.md` | Template. Stays empty until the first component is built. |
+| `specs/spec-file-template.md` | Template for per-unit spec files (`specs/NN-<unit-name>.md`), as provided by the user. |
+| `specs/01-workspace-and-welcome-screen.md` | Unit 01 spec, with an *As built* section (2026-12-23). |
+
+---
+
+## Completed
+
+- **2026-12-14:** Product spec renamed from KolaFunds to VentureBridge Global and re-scoped (no money on the platform). Output: `VentureBridge_Global_Specification_v1.pdf`, source in `spec/`.
+- **2026-12-23:** Spec decisions reconfirmed with the user, and the v1 PDF rebuilt in place. Old `KolaFunds_Specification_v1.pdf` deleted.
+- **2026-12-23:** Context templates copied from `~/Development/context-driven-dev`, then these were written: `project-overview.md`, `architecture.md`, `code-standards.md`, `ai-workflow-rules.md`, `ui-context.md` and this file.
+- **2026-12-23: Unit 01, Workspace and Welcome screen.** Spec: `specs/01-workspace-and-welcome-screen.md`.
+  - Nx 24.1.1 workspace (Angular 22.2, Ionic 9.1, Transloco 8.4, TypeScript 6.0, Jest 30), path aliases `@vb/ui`, `@vb/shared-i18n`, `@vb/shared-util`, module-boundary tags, strict type-checked ESLint, stylelint with no colour literals outside `_tokens.scss`, Prettier.
+  - Main files: `libs/ui/src/styles/_tokens.scss`, `_type.scss`, `_fonts.scss`, `tokens.spec.ts`, `libs/ui/src/lib/logo/`, `libs/shared/util/src/lib/language.ts`, `libs/shared/i18n/src/lib/{en,fr}.json`, `apps/web/src/app/core/{theme,i18n}/`, `apps/web/src/app/welcome/`, `apps/web/src/theme/ionic.scss`, `apps/web/src/index.html`.
+  - Checks: `nx run-many -t lint stylelint test build` passes (48 tests), `prettier --check .` passes, browser checks at 360 px and 1280 px in light and dark, EN and FR.
+
+## In Progress
+
+- None.
+
+## Next Up
+
+1. Write `library-docs.md`: project usage patterns for Prisma, NestJS guards, BullMQ, the S3 presigned flows, Transloco, Ionic standalone and Ionicons.
+2. Rewrite `ui-rules.md` for Ionic, Angular and SCSS, consistent with `ui-context.md`.
+   - **For each of steps 1–2:** once the file is written, add it to the reading list in the root `CLAUDE.md` in the same change. The user approved this on 2026-12-23.
+3. **Unit 02: Member sign-up (API).** Needs Docker installed (it is not on this machine yet) and the decision on shared or separate sign-in.
+
+## Blocked
+
+- **Legal wording.** Risk warnings, the "not a party to any agreement" notice and the screening description (`legal.*` i18n keys) are waiting for review by a Cameroonian business lawyer (spec Section 13).
+- **Source-of-funds tiers and the age check.** The FCFA thresholds and minimum age (20 or 21) are waiting for legal advice. Those features stay off until they are set.
+- **Production hosting and email provider.** Waiting for the legal answer on storing personal data outside Cameroon. Local development is not blocked: it uses Docker, MinIO and Mailpit.
+
+## Known Issues
+
+| Issue | Severity | Status |
+| --- | --- | --- |
+| The spec mockups show gold primary buttons, but `ui-context.md` uses navy primary buttons (the agreed trusted-and-premium direction keeps gold for marks only). | Low | Open. User to confirm, or switch the primary button mapping. |
+| `ai-workflow-rules.md` and `code-standards.md` refer to `build-plan.md`, which is still an unfilled template. The plan the agent should follow is `specs/00-build-plan.md`. | Medium | Open. Kept by the user's choice. Read `specs/00-build-plan.md` for build order. |
+| Plus Jakarta Sans tabular figures (`tnum`). | Low | **Resolved 2026-12-23:** checked in the browser, digits are equal width with `tnum`. |
+| In light mode the steel focus ring is **2.81:1** on the navy `inverse` panel (Welcome screen, later the admin sidebar), below the WCAG 3:1 minimum for focus indicators. Dark mode is 7.71:1, and on light surfaces 5.89:1. | Medium | Open. Needs a token decision from the user (for example a light ring, `inverse-foreground`, on `inverse` surfaces). Not changed without approval (`ui-context.md` invariant 10). |
+| The web app's initial bundle is 547.5 kB raw (145 kB transferred), over Angular's default 500 kB *warning* budget, so `nx build web` prints a warning. Ionic core is 156 kB of it. | Low | Open. User to choose: raise the warning budget to about 600 kB, or keep the warning as a reminder. |
+| The browser tab icon is still the Nx default `favicon.ico`. | Low | Open. Replace with the bridge mark when brand assets are made (no unit covers it yet). |
+
+---
+
+## Open Questions
+
+Do not decide these in code. Ask the user.
+
+**Accounts and requests**
+- Do one person's founder and investor accounts share one sign-in, or use two separate sign-ins?
+- What does a founder see on a request beyond "Verified investor": preferred deal type and typical amount? (Spec recommends both, never the name.)
+- Do unanswered requests expire, and after how many days? (Spec recommends about 14.)
+- Is there a cap on open requests per investor?
+- Can an investor send a new request on a listing after being declined, or after `not_agreed`?
+- Can a rejected founder apply again, or a rejected investor or identity verification resubmit, and after how long? (Until decided, `rejected` is final.)
+
+**Listings and meetings**
+- Can a founder edit a Live listing, and does an edit send it back to review?
+- Do listings expire or need renewal after inactivity?
+- Do staff attend meetings? Where do meetings take place (a VentureBridge location, or a public place agreed by phone)?
+
+**Legal and operations**
+- Source-of-funds thresholds in FCFA.
+- Minimum age: 20 or 21.
+- Data retention periods.
+- Email provider and hosting region.
+
+**Product and UI**
+- Admin back-office language: French, English or both.
+- At which onboarding step does the bottom tab bar first appear?
+- Revenue model (decided after version 1 is live).
+
+## Architecture Decisions
+
+**Product (spec, confirmed 2026-12-14 and reconfirmed 2026-12-23)**
+- **2026-12-14:** The product is named VentureBridge Global. It launches in Cameroon only, in French and English, with amounts in FCFA.
+- **2026-12-14:** Deal types are loan and profit-sharing, as labels only. No equity.
+- **2026-12-14:** Sign-in is email and password. Founders are screened with documents and an interview. Investors are verified with ID, selfie and source of funds. No guarantor check.
+- **2026-12-23:** Every payment and agreement happens off the platform. No fees in version 1.
+- **2026-12-23:** The VentureBridge team arranges the in-person meeting. Only the outcome is recorded (agreed, another meeting needed, not agreed). Nothing is tracked after that.
+- **2026-12-23:** Spec changes are made in place in the v1 PDF. No v2 and no separate changes document.
+
+**System design (decided by the user 2026-12-23)**
+- **2026-12-23:** Nx monorepo: `apps/web` (Ionic + Angular), `apps/admin` (Angular), `apps/api` (NestJS), shared `libs/`.
+- **2026-12-23:** Prisma ORM on PostgreSQL. Constraints Prisma cannot express are added as raw SQL in migrations.
+- **2026-12-23:** Server-side sessions: an opaque token in an httpOnly cookie, with session rows in PostgreSQL. Later app-store builds send the same token as a Bearer header.
+- **2026-12-23:** Look and feel is trusted and premium. Navy is primary, steel teal supports, and gold is used for the Screened and Verified marks only.
+- **2026-12-23:** Light and dark mode in version 1, following the system setting, with a toggle.
+- **2026-12-23:** Styling uses SCSS with `--vb-*` CSS variables mapped onto Ionic's theme variables. No Tailwind.
+
+**Agent defaults written into the context files (not yet reviewed by the user, so change on request)**
+- Transloco for runtime French and English switching. Ionicons for icons. Fraunces and Plus Jakarta Sans self-hosted with Fontsource.
+- Session lifetimes: 30 days for members, 12 h absolute and 30 min idle for staff. Sign-in limit: 5 failures per account per 15 min.
+- Link lifetimes: staff and owner document view 5 min, upload 15 min, email confirmation 24 h, password reset 30 min.
+- Upload limits: 2 MB for ID and selfie, 10 MB for documents, images compressed to 1600 px.
+- Meeting reminder 24 h before the meeting, editable in settings.
+- Staff accounts are a separate table linked to a verified identity. The super admin role does not include screening or meeting actions unless granted.
+- `/api` has no version segment until app-store releases, then `/api/v2` for breaking changes.
+- Testing uses Jest and Supertest for unit and integration tests, and Playwright at 360×740 for end-to-end tests. Conventional Commits.
+- Investors can edit their preferences after approval. Coordinators can reschedule a meeting before the outcome is recorded.
+- No AI in version 1.
+
+## Assumptions
+
+Record here anything the agent assumed because the user said to proceed without an answer. Format: `YYYY-MM-DD ASSUMPTION: <what> (instead of asking about <open question>)`.
+
+- None yet.
+
+---
+
+## Session Notes
+
+**2026-12-23 (Unit 01)**
+- Wrote `specs/01-workspace-and-welcome-screen.md` after the user answered: first-visit language (phone language if FR or EN, else French), the French tagline, unwired buttons until Unit 05, and git (they will provide a remote URL).
+- Built Unit 01. Ionic 9 changed the import path (`@ionic/angular`, no `/standalone`); `ui-context.md` and `code-standards.md` were corrected. The welcome primary-button text token was corrected to `inverse` (it was `primary`, which vanishes in dark mode).
+- Found that the steel focus ring is under 3:1 on navy in light mode (Known Issues). Not changed without approval.
+- Docker is not installed on this machine; Unit 02 needs it.
+- **Resume here:** Next Up 1–2 (`library-docs.md`, `ui-rules.md`), then Unit 02 once Docker is installed and the sign-in decision is made. The workspace is a git repository on `main`.
+
+**2026-12-23**
+- Reviewed the spec with the user. All payment and agreement handling stays off the platform, as already written. The PDF was rebuilt as v1, and the KolaFunds PDF deleted.
+- Copied the context-driven-dev templates into the project. The root `README.md` from the template was later removed by the user. Do not recreate it unless asked.
+- Wrote 6 context files. The user answered the repo, ORM, session, aesthetic, colour mode, references and styling questions. Everything still open is listed above.
+- `ui-tokens.md` was deleted at the user's request. `ui-context.md` holds all tokens. The MacultureEventures project was used as the template for `ai-workflow-rules.md` and `ui-context.md`.
+- Created the root `CLAUDE.md` with the user's reading list (6 context files). `build-plan.md`, `library-docs.md` and `ui-rules.md` are added to it as each one is written.
+- Wrote `00-build-plan.md` (moved to `context/specs/` the same day): 37 units in 6 phases, each with a boundary, a visible result, dependencies and the decisions it needs. It was added to `CLAUDE.md`. The user chose to keep the unfilled `build-plan.md` template alongside it.
+- **Resume here:** write `library-docs.md` next (see Next Up 1). The earliest blocking decision for the build is before Unit 02 (shared or separate sign-in). There is still no code and no git repository in this folder.
+
+**2026-12-14**
+- Renamed the product from KolaFunds to VentureBridge Global and rewrote the spec around "no money on the platform". The PDF is built from `spec/` with `spec/build.sh`, which uses headless Chrome and pdfunite.

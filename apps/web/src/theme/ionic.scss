@@ -1,0 +1,50 @@
+// Maps the VentureBridge tokens (libs/ui/src/styles/_tokens.scss) onto Ionic's theme variables.
+// Only project tokens are used. Ionic's default palette names (light, medium, dark, tertiary) are never used.
+:root {
+  --ion-font-family: var(--vb-font-sans);
+  --ion-background-color: var(--vb-background);
+  --ion-background-color-rgb: var(--vb-background-rgb);
+  --ion-text-color: var(--vb-text-primary);
+  --ion-text-color-rgb: var(--vb-text-primary-rgb);
+  --ion-border-color: var(--vb-border);
+
+  /* Primary: navy */
+  --ion-color-primary: var(--vb-primary);
+  --ion-color-primary-rgb: var(--vb-primary-rgb);
+  --ion-color-primary-contrast: var(--vb-primary-foreground);
+  --ion-color-primary-contrast-rgb: var(--vb-primary-foreground-rgb);
+  --ion-color-primary-shade: var(--vb-primary-hover);
+  --ion-color-primary-tint: var(--vb-primary-hover);
+
+  /* Secondary: steel teal */
+  --ion-color-secondary: var(--vb-steel);
+  --ion-color-secondary-rgb: var(--vb-steel-rgb);
+  --ion-color-secondary-contrast: var(--vb-steel-foreground);
+  --ion-color-secondary-contrast-rgb: var(--vb-steel-foreground-rgb);
+  --ion-color-secondary-shade: var(--vb-steel-hover);
+  --ion-color-secondary-tint: var(--vb-steel-hover);
+
+  /* Success */
+  --ion-color-success: var(--vb-success);
+  --ion-color-success-rgb: var(--vb-success-rgb);
+  --ion-color-success-contrast: var(--vb-on-solid);
+  --ion-color-success-contrast-rgb: var(--vb-on-solid-rgb);
+  --ion-color-success-shade: var(--vb-success);
+  --ion-color-success-tint: var(--vb-success);
+
+  /* Warning */
+  --ion-color-warning: var(--vb-warning);
+  --ion-color-warning-rgb: var(--vb-warning-rgb);
+  --ion-color-warning-contrast: var(--vb-on-solid);
+  --ion-color-warning-contrast-rgb: var(--vb-on-solid-rgb);
+  --ion-color-warning-shade: var(--vb-warning);
+  --ion-color-warning-tint: var(--vb-warning);
+
+  /* Danger: error */
+  --ion-color-danger: var(--vb-error);
+  --ion-color-danger-rgb: var(--vb-error-rgb);
+  --ion-color-danger-contrast: var(--vb-on-solid);
+  --ion-color-danger-contrast-rgb: var(--vb-on-solid-rgb);
+  --ion-color-danger-shade: var(--vb-error);
+  --ion-color-danger-tint: var(--vb-error);
+}

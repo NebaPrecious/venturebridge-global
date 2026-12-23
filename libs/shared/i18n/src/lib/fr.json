@@ -1,0 +1,14 @@
+{
+  "app": {
+    "name": "VentureBridge Global"
+  },
+  "welcome": {
+    "tagline": "Là où les idées prometteuses rencontrent des investisseurs de confiance.",
+    "createAccount": "Créer un compte",
+    "signIn": "Se connecter",
+    "languageSwitch": "Choisir la langue",
+    "languageEnglish": "Anglais",
+    "languageFrench": "Français",
+    "logoLabel": "VentureBridge Global"
+  }
+}
