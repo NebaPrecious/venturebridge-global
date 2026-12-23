@@ -11,3 +11,9 @@ export interface VerifyEmailRequest {
 export interface ResendVerificationRequest {
   email: string;
 }
+
+/** Body of `POST /api/auth/sign-in`. */
+export interface SignInRequest {
+  email: string;
+  password: string;
+}

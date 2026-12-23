@@ -25,6 +25,14 @@
       "linkHelp": "Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur :",
       "expiry": "Ce lien est valable {{hours}} heures et ne fonctionne qu’une seule fois.",
       "ignore": "Si vous n’avez pas créé ce compte, vous pouvez ignorer cet e-mail."
+    },
+    "newDevice": {
+      "subject": "Nouvelle connexion à votre compte",
+      "preheader": "Votre compte a été utilisé depuis un nouvel appareil.",
+      "greeting": "Bonjour {{name}},",
+      "intro": "Une connexion à votre compte VentureBridge Global a eu lieu depuis un nouvel appareil ou navigateur le {{when}} (heure du Cameroun).",
+      "ifYou": "Si c’était vous, vous n’avez rien à faire.",
+      "ifNotYou": "Si ce n’était pas vous, changez votre mot de passe et déconnectez tous les appareils depuis votre Profil."
     }
   }
 }

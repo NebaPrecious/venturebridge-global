@@ -1,17 +1,19 @@
 import type { INestApplication } from '@nestjs/common';
 import type { Queue } from 'bullmq';
+import type { Redis } from 'ioredis';
 import type { App } from 'supertest/types';
 import request from 'supertest';
-import { hashToken } from '../src/auth/email-tokens';
+import { hashToken } from '../src/auth/tokens';
 import type { PrismaService } from '../src/prisma/prisma.service';
 import { validSignUp } from './factories/sign-up.factory';
 import { deleteTestEmails, tokenFrom, waitForEmails } from './support/mailpit';
-import { createTestApp, resetDatabase, waitForQueueIdle } from './support/test-app';
+import { createTestApp, resetDatabase, resetRateLimits, waitForQueueIdle } from './support/test-app';
 
 describe('Email confirmation', () => {
   let app: INestApplication<App>;
   let prisma: PrismaService;
   let emailQueue: Queue;
+  let rateLimitRedis: Redis;
 
   const post = (path: string, body: object) =>
     request(app.getHttpServer()).post(`/api/auth/${path}`).send(body);
@@ -33,12 +35,13 @@ describe('Email confirmation', () => {
   }
 
   beforeAll(async () => {
-    ({ app, prisma, emailQueue } = await createTestApp());
+    ({ app, prisma, emailQueue, rateLimitRedis } = await createTestApp());
   });
 
   beforeEach(async () => {
     await waitForQueueIdle(emailQueue);
     await resetDatabase(prisma);
+    await resetRateLimits(rateLimitRedis);
   });
 
   afterAll(async () => {

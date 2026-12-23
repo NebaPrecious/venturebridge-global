@@ -1,4 +1,4 @@
-import { createRawToken, hashToken, RAW_TOKEN_PATTERN } from './email-tokens';
+import { createRawToken, hashToken, RAW_TOKEN_PATTERN } from './tokens';
 
 describe('email tokens', () => {
   it('hashes with sha256 as lower-case hex', () => {

@@ -78,3 +78,30 @@ model EmailToken {
   @@index([userId, purpose, createdAt])
   @@map("email_tokens")
 }
+
+/// Who a session belongs to. staff arrives with staff sign-in (Unit 08).
+enum SessionSubjectType {
+  user
+
+  @@map("session_subject_type")
+}
+
+/// Server-side sessions. The cookie holds the token; only its sha256 is stored.
+model Session {
+  id           String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tokenHash    String             @unique @map("token_hash")
+  subjectType  SessionSubjectType @map("subject_type")
+  /// users.id (later also staff_members.id), so there is no foreign key.
+  subjectId    String             @map("subject_id") @db.Uuid
+  deviceIdHash String             @map("device_id_hash")
+  ip           String?
+  userAgent    String?            @map("user_agent")
+  lastSeenAt   DateTime           @map("last_seen_at") @db.Timestamptz(6)
+  expiresAt    DateTime           @map("expires_at") @db.Timestamptz(6)
+  revokedAt    DateTime?          @map("revoked_at") @db.Timestamptz(6)
+  createdAt    DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([subjectType, subjectId])
+  @@index([subjectType, subjectId, deviceIdHash])
+  @@map("sessions")
+}

@@ -25,6 +25,14 @@
       "linkHelp": "If the button does not work, copy this link into your browser:",
       "expiry": "This link is valid for {{hours}} hours and works only once.",
       "ignore": "If you did not create this account, you can ignore this email."
+    },
+    "newDevice": {
+      "subject": "New sign-in to your account",
+      "preheader": "Your account was signed in to from a new device.",
+      "greeting": "Hello {{name}},",
+      "intro": "Your VentureBridge Global account was signed in to from a new device or browser on {{when}} (Cameroon time).",
+      "ifYou": "If this was you, there is nothing to do.",
+      "ifNotYou": "If it was not you, change your password and sign out of all devices from your Profile."
     }
   }
 }

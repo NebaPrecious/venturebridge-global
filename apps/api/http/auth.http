@@ -55,3 +55,19 @@ POST {{api}}/auth/verify-email/resend
 Content-Type: application/json
 
 { "email": "founder@example.com" }
+
+### Sign in → 200 with the member and access levels; sets __Host-vb_session and vb_device
+# Wrong password or unknown email → 401 auth.invalidCredentials; the 6th failure in 15 min → 429 auth.tooManyAttempts
+POST {{api}}/auth/sign-in
+Content-Type: application/json
+
+{ "email": "founder@example.com", "password": "a long test passphrase" }
+
+### Current member → 200 (the REST Client keeps the cookie); without a session → 401 auth.unauthenticated
+GET {{api}}/me
+
+### Sign out this session → 204 and the cookie is cleared
+POST {{api}}/auth/sign-out
+
+### Sign out every session of this member → 204
+POST {{api}}/auth/sign-out-everywhere

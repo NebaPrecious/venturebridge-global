@@ -43,7 +43,13 @@ describe('EmailVerificationService', () => {
     await service.queueVerificationEmail(USER_ID);
     expect(added).toHaveLength(1);
     expect(added[0]?.name).toBe('send-auth-email');
-    expect(Object.keys(added[0]?.data ?? {}).sort()).toEqual(['purpose', 'userId']);
+    expect(Object.keys(added[0]?.data ?? {}).sort()).toEqual(['kind', 'userId']);
+  });
+
+  it('queues the new-device alert with IDs only', async () => {
+    const { service, added } = setup({});
+    await service.queueNewDeviceAlert(USER_ID, 'session-1');
+    expect(added[0]?.data).toEqual({ kind: 'new_device', userId: USER_ID, sessionId: 'session-1' });
   });
 
   it('does nothing for an unknown email or a confirmed member', async () => {

@@ -38,3 +38,13 @@ export function isCommonPassword(password: string): boolean {
 export function hashPassword(password: string): Promise<string> {
   return argon2.hash(password, { type: argon2.argon2id });
 }
+
+export function verifyPassword(hash: string, password: string): Promise<boolean> {
+  return argon2.verify(hash, password);
+}
+
+/**
+ * A fixed argon2id hash checked when the email is unknown, so an unknown email takes about as long
+ * to refuse as a wrong password.
+ */
+export const DUMMY_PASSWORD_HASH: Promise<string> = hashPassword('vb-dummy-password-never-valid');

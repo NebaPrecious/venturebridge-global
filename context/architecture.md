@@ -438,13 +438,15 @@ Repeatable sweep (every 5 min): re-enqueue rows still pending after 5 min (in ca
 | Session lifetime | 30 days, sliding (extended on use, at most once per hour) | 12 hours absolute, 30 minutes idle |
 | Token | 32 random bytes, base64url. Only its sha256 is stored. | Same |
 
-- **Same-origin API.** Each front end reaches the API at its own `/api/*` path through a reverse proxy, so cookies stay first-party and no CORS credentials are needed. For state-changing requests, the API also rejects any `Origin` header that is not the expected host.
+- **Same-origin API.** Each front end reaches the API at its own `/api/*` path through a reverse proxy, so cookies stay first-party and no CORS credentials are needed. For state-changing requests, the API also rejects any `Origin` header that is not the expected host (`403 request.originNotAllowed`). A request with no `Origin` header is allowed (decided 2026-12-23).
 - **Passwords.** Hashed with argon2id. Minimum 10 characters. Checked against a bundled list of common passwords. Never logged.
-- **Rate limits.** At most 5 failed sign-ins per account per 15 minutes, and 20 per IP per 15 minutes. Limits also apply to sign-up, resending the confirmation email and password reset requests.
-- **Email confirmation.** The link token is valid for 24 hours and works once, and only the newest link works. Until the email is confirmed, the only routes allowed are `verify-email`, `resend` and `sign-out`. Resend takes `{ email }` (sign-up does not sign people in), always answers 204, and sends nothing within 60 s of the last link (decided 2026-12-23).
+- **Rate limits.** At most 5 failed sign-ins per account per 15 minutes, and 20 per IP per 15 minutes (fixed windows from the first failure); the next attempt gets `429 auth.tooManyAttempts`, even with the right password. A successful sign-in clears the account's count. Sign-up and resending the confirmation email are limited to 10 requests per hour per IP each (`429 request.rateLimited`, decided 2026-12-23). Password reset requests get a limit in Unit 06.
+- **Sign-in answers.** An unknown email and a wrong password both give `401 auth.invalidCredentials` (an unknown email is checked against a dummy hash, for similar timing). A disabled account gets `403 auth.accountDisabled`, only after the correct password; its existing sessions stop working. Members with an unconfirmed email may sign in.
+- **Session lifetime.** 30 days, sliding: extended on use at most once an hour, when the cookie is also set again.
+- **Email confirmation.** The link token is valid for 24 hours and works once, and only the newest link works. Until the email is confirmed, a signed-in member gets `403 auth.emailNotVerified` everywhere except `GET /api/me`, `sign-out` and `sign-out-everywhere` (plus the public `verify-email` and `resend`). Resend takes `{ email }` (sign-up does not sign people in), always answers 204, and sends nothing within 60 s of the last link (decided 2026-12-23).
 - **Password reset.** The token is valid for 30 minutes and works once. A successful reset revokes all of that user's sessions.
 - **Sensitive changes.** Changing email, phone or password requires the current password in the same request. An email change sends a new confirmation to the new address and an alert to the old one.
-- **New device alert.** A long-lived random `vb_device` cookie is stored as `device_id_hash` on sessions. Signing in with a hash the user has never had before sends an email alert.
+- **New device alert.** A long-lived random `vb_device` cookie (400 days, kept on sign-out) is stored as `device_id_hash` on sessions. Signing in with a hash the user has never had before sends an email alert, except on the account's very first sign-in (decided 2026-12-23). The email gives the time in Cameroon time, not the IP or browser.
 - **Sign out everywhere.** Sets `revoked_at` on all of the subject's sessions.
 - **Lost email access.** There is no self-service route. A super admin re-verifies ID, then changes the email. The change is audited.
 - **App-store build (later).** The same opaque token is sent as `Authorization: Bearer` and stored with Capacitor secure storage. The server side is unchanged.
@@ -455,7 +457,7 @@ The API checks these in order. Each one is a guard or decorator in `apps/api/src
 
 | Level | Requirement | Unlocks |
 | --- | --- | --- |
-| Signed in | Valid session | Profile, sign-out, `verify-email` |
+| Signed in | Valid session | `GET /api/me`, sign-out, sign-out everywhere |
 | Email confirmed | `users.email_verified_at` set | Onboarding, identity upload |
 | Founder | Has a `founder_profiles` row | Applications, own listing, incoming requests, own meetings |
 | Verified investor | `investor_profiles.verification_status = approved` and identity verification approved | Listings feed, listing detail, sending requests, own requests and meetings |
@@ -504,7 +506,7 @@ A staff member can hold several roles. `super_admin` does **not** automatically 
 | Queue / job | Trigger | What it does | Retries |
 | --- | --- | --- | --- |
 | `email` → `send-notification` | After a transaction that inserted a `notifications` row | Renders the template in the user's locale and sends it through `EmailProvider` | 5 attempts, exponential backoff starting at 30 s, then `email_status = failed` and an error log |
-| `email` → `send-auth-email` | Sign-up, resend, reset, new device, email change | Confirmation, reset and alert emails. These are not stored as in-app notifications. **The payload is `{ userId, purpose }`: the job creates the link token itself** (only its sha256 is stored), so no token ever sits in Redis. Creating a token marks that user's earlier unused tokens of the same purpose as used. | Same |
+| `email` → `send-auth-email` | Sign-up, resend, reset, new device, email change | Confirmation, reset and alert emails. These are not stored as in-app notifications. **The payload is `{ kind: 'verify_email', userId }` or `{ kind: 'new_device', userId, sessionId }`, IDs only: the job creates any link token itself** (only its sha256 is stored), so no token ever sits in Redis. Creating a token marks that user's earlier unused tokens of the same purpose as used. | Same |
 | `maintenance` → `email-outbox-sweep` | Every 5 min | Re-enqueues notifications still `pending` after 5 min | — |
 | `maintenance` → `meeting-reminders` | Hourly | Emails and notifies both sides ahead of a scheduled meeting. Timing default: 24 h before, editable in settings. | Via `email` queue |
 | `maintenance` → `abandoned-uploads` | Hourly | Deletes `pending_upload` documents older than 24 h and their objects | 3 |

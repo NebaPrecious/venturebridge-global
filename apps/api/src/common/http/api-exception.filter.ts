@@ -39,6 +39,7 @@ function codeFromResponse(response: string | object): { code: string; fields?: u
 
 function defaultCode(status: number): string {
   if (status === 404) return 'resource.notFound';
+  if (status === 429) return 'request.rateLimited';
   if (status >= 500) return 'server.unexpected';
   return 'request.invalid';
 }

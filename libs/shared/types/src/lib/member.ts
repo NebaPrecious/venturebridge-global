@@ -29,3 +29,12 @@ export interface MemberView {
   emailVerified: boolean;
   roles: MemberRole[];
 }
+
+/** What a member may do, in the order the API checks it. `verified_investor` arrives with Unit 19. */
+export const ACCESS_LEVELS = ['signed_in', 'email_verified', 'founder', 'verified_investor'] as const;
+export type AccessLevel = (typeof ACCESS_LEVELS)[number];
+
+/** `GET /api/me` and the sign-in response: the member and their access levels. */
+export interface MeView extends MemberView {
+  access: AccessLevel[];
+}

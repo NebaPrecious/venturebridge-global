@@ -17,12 +17,8 @@ import { EMAIL_PROVIDER, type EmailProvider } from '../notifications/email/email
 import { renderVerifyEmail } from '../notifications/email/templates/verify-email.template';
 import { PrismaService } from '../prisma/prisma.service';
 import { MEMBER_RECORD_SELECT, toMemberView } from './auth.mapper';
-import {
-  createRawToken,
-  hashToken,
-  VERIFY_EMAIL_RESEND_COOLDOWN_SECONDS,
-  VERIFY_EMAIL_TOKEN_TTL_HOURS,
-} from './email-tokens';
+import { VERIFY_EMAIL_RESEND_COOLDOWN_SECONDS, VERIFY_EMAIL_TOKEN_TTL_HOURS } from './email-tokens';
+import { createRawToken, hashToken } from './tokens';
 
 const HOUR_MS = 60 * 60 * 1000;
 
@@ -38,11 +34,20 @@ export class EmailVerificationService {
     @Inject(EMAIL_PROVIDER) private readonly emailProvider: EmailProvider,
   ) {}
 
+  /** Queues the new-device alert for a session just created. */
+  async queueNewDeviceAlert(userId: string, sessionId: string): Promise<void> {
+    await this.emailQueue.add(
+      SEND_AUTH_EMAIL_JOB,
+      { kind: 'new_device', userId, sessionId },
+      { jobId: `new_device-${sessionId}` },
+    );
+  }
+
   /** Queues the confirmation email. While one is still waiting for this user, a second is ignored. */
   async queueVerificationEmail(userId: string): Promise<void> {
     await this.emailQueue.add(
       SEND_AUTH_EMAIL_JOB,
-      { userId, purpose: 'verify_email' },
+      { kind: 'verify_email', userId },
       // BullMQ refuses ':' in custom job IDs.
       { jobId: `verify_email-${userId}` },
     );

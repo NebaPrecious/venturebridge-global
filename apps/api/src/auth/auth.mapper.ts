@@ -1,4 +1,4 @@
-import type { MemberRole, MemberView } from '@vb/shared-types';
+import type { AccessLevel, MemberRole, MemberView, MeView } from '@vb/shared-types';
 import type { Locale } from '../generated/prisma/client';
 
 /** The user fields the member view needs. Services select exactly these. */
@@ -37,5 +37,24 @@ export function toMemberView(user: MemberRecord): MemberView {
     locale: user.locale,
     emailVerified: user.emailVerifiedAt !== null,
     roles,
+  };
+}
+
+/** The member and their access levels: GET /api/me and the sign-in response. Built field by field. */
+export function toMeView(user: MemberRecord): MeView {
+  const member = toMemberView(user);
+  const access: AccessLevel[] = ['signed_in'];
+  if (member.emailVerified) access.push('email_verified');
+  if (user.founderProfile) access.push('founder');
+  // verified_investor arrives with investor verification (Unit 19).
+  return {
+    id: member.id,
+    email: member.email,
+    fullName: member.fullName,
+    phone: member.phone,
+    locale: member.locale,
+    emailVerified: member.emailVerified,
+    roles: member.roles,
+    access,
   };
 }

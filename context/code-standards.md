@@ -210,7 +210,9 @@ export class RequestCardComponent {
   - Services call `assertTransition`, then do a conditional `updateMany({ where: { id, status: from } })` and check `count === 1`.
 - **Guards and decorators come from `common/`:**
   - Use `@Public()` for unauthenticated routes. All others require a session by default, because the global `SessionGuard` is registered with `APP_GUARD`.
-  - Member access: `@RequireEmailVerified()`, `@RequireFounder()`, `@RequireVerifiedInvestor()`.
+  - **A confirmed email is required by default** on every signed-in route (global `EmailVerifiedGuard`, decided 2026-12-23). Only `@AllowUnverifiedEmail()` routes skip it: `GET /api/me`, `sign-out` and `sign-out-everywhere`. Keep that list short.
+  - The global guards run in this order: `OriginGuard` → `SessionGuard` → `EmailVerifiedGuard`. Read the signed-in member with `@CurrentActor()`.
+  - Further member access: `@RequireFounder()`, `@RequireVerifiedInvestor()` (later units).
   - Staff access: `@StaffRoles('screening_reviewer')`, applied at class level on `*.admin.controller.ts` and narrowed per method when needed.
 - **Validation:**
   - Global `ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true })`.
@@ -429,8 +431,8 @@ Add new routes to this table in the same change that creates them.
 
 ## Security Practices
 
-- `helmet()` on the API, `cookie-parser` for session cookies, and trust proxy configured for the reverse proxy.
-- **State-changing requests** (`POST`, `PATCH`, `DELETE`) are rejected if the `Origin` header is not the expected web or admin origin.
+- `helmet()` on the API, `cookie-parser` for session cookies, and trust proxy configured for the reverse proxy (`trust proxy` stays off until hosting, Unit 37).
+- **State-changing requests** (`POST`, `PUT`, `PATCH`, `DELETE`) are rejected with `403 request.originNotAllowed` if they carry an `Origin` header that is not the expected web (later also admin) origin. A request with no `Origin` is allowed (decided 2026-12-23): browsers always send it on these requests, and curl and the later app-store build do not.
 - **Passwords:**
   - Hashed with `argon2.hash(password, { type: argon2.argon2id })`.
   - Minimum 10 characters, maximum 128.
@@ -438,7 +440,10 @@ Add new routes to this table in the same change that creates them.
 - **Tokens:**
   - Generated with `crypto.randomBytes(32).toString('base64url')`, stored as SHA-256 hex.
   - Compared with `crypto.timingSafeEqual` where comparing secrets directly.
-- **Rate limits:** set with `@Throttle()` on auth routes, with the limits in `architecture.md`.
+- **Rate limits** (numbers in `architecture.md`):
+  - Request limits use `@UseGuards(ThrottlerGuard)` on the route; the throttler is not a global guard. Over the limit gives `429 request.rateLimited` with `Retry-After`.
+  - Failed sign-ins are counted by `SignInAttemptsService` (`429 auth.tooManyAttempts`). Its account keys hold a sha256 of the email, never the address.
+  - All counters live in Redis under `vb:rl:`, through the `RATE_LIMIT_REDIS` client in `common/redis/`.
 - **No secrets in the repo.** `.env` is gitignored, and `.env.example` lists every variable with placeholder values.
 - **Do not show `innerHTML` or `[innerHTML]` with user content in Angular.** Angular's default escaping is relied on. Never use `bypassSecurityTrust*`.
 
@@ -559,9 +564,9 @@ Approved packages. **Do not install anything else without adding it here first, 
 - `@nestjs/core`, `@nestjs/common`, `@nestjs/platform-express`, `@nestjs/testing`, `reflect-metadata`: framework. **Kept on NestJS 11:** NestJS 12 is ESM-only, and Jest can only load it on Node 24.9 or newer (this project runs Node 22).
 - `@nestjs/config`: environment loading for `AppConfig`
 - `@nestjs/bullmq` (kept on 11.x: 12.x is ESM-only, like NestJS 12), `bullmq`: queues and jobs
-- `ioredis`: the Redis client BullMQ 6 needs installed alongside it. Never imported directly; the connection is built from `AppConfig.redisConnection`.
+- `ioredis`: the Redis client BullMQ 6 needs installed alongside it. Imported only in `src/common/redis/` (the rate-limit client) and the e2e helpers; BullMQ builds its own connections from `AppConfig.redisConnection`.
 - `@nestjs/schedule`: repeatable job scheduling
-- `@nestjs/throttler`, `@nest-lab/throttler-storage-redis`: rate limiting with Redis storage
+- `@nestjs/throttler` (6.x), `@nest-lab/throttler-storage-redis`: request limits with Redis storage. The storage is given the `RATE_LIMIT_REDIS` client.
 - `prisma`, `@prisma/client`: ORM and migrations, pinned to the same exact version (7.10.1)
 - `@prisma/adapter-pg`, `pg`, `@types/pg`: the PostgreSQL driver adapter Prisma 7 requires
 - `argon2`: password hashing

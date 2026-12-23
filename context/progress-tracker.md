@@ -25,7 +25,7 @@ Update this file after every meaningful implementation change.
 
 ## Current Goal
 
-- Unit 04: Sign-in and sessions (API).
+- Next Up 1–2, then Unit 05: Sign-up, confirm and sign-in screens (Web).
 
 ## Context Files Status
 
@@ -46,6 +46,7 @@ Update this file after every meaningful implementation change.
 | `specs/01-workspace-and-welcome-screen.md` | Unit 01 spec, with an *As built* section (2026-12-23). |
 | `specs/02-member-sign-up-api.md` | Unit 02 spec, with an *As built* section (2026-12-23). |
 | `specs/03-email-confirmation-api.md` | Unit 03 spec, with an *As built* section (2026-12-23). |
+| `specs/04-sign-in-and-sessions-api.md` | Unit 04 spec, with an *As built* section (2026-12-23). |
 
 ---
 
@@ -73,6 +74,14 @@ Update this file after every meaningful implementation change.
   - Branded bilingual email from `libs/shared/i18n` (`email.*` keys), with a plain-text version. `Clock` in `src/common/clock.ts`.
   - Checks: 87 unit tests, `nx run api:e2e` 22/22, lint, stylelint, builds, Prettier; the email checked in Mailpit; no personal data in logs.
 
+- **2026-12-23: Unit 04, Sign-in and sessions (API).** Spec: `specs/04-sign-in-and-sessions-api.md`.
+  - Migration `sessions`. `POST /api/auth/sign-in` (200 with `MeView`), `/sign-out` and `/sign-out-everywhere` (204), `GET /api/me` with access levels.
+  - `__Host-vb_session` (30 days, sliding, refreshed at most hourly) and `vb_device` (400 days) cookies; only sha256 hashes stored.
+  - Global guards: `OriginGuard` (wrong `Origin` → 403; none allowed) → `SessionGuard` (`@Public()` to skip) → `EmailVerifiedGuard` (default on; `@AllowUnverifiedEmail()` to skip). `helmet` and `cookie-parser`.
+  - Failed sign-in limits (5 per account, 20 per IP, 15 min) in Redis; sign-up and resend limited to 10 per hour per IP with `@nestjs/throttler`.
+  - New-device alert email (not on the first sign-in), time in Cameroon time via `formatDateTime` in `@vb/shared-util`. Job payload is now `{ kind, userId, sessionId? }`.
+  - Checks: 101 unit tests, `nx run api:e2e` 38/38, lint, stylelint, builds, Prettier; curl checks; no personal data in logs or Redis keys.
+
 ## In Progress
 
 - None.
@@ -82,7 +91,7 @@ Update this file after every meaningful implementation change.
 1. Write `library-docs.md`: project usage patterns for Prisma, NestJS guards, BullMQ, the S3 presigned flows, Transloco, Ionic standalone and Ionicons.
 2. Rewrite `ui-rules.md` for Ionic, Angular and SCSS, consistent with `ui-context.md`.
    - **For each of steps 1–2:** once the file is written, add it to the reading list in the root `CLAUDE.md` in the same change. The user approved this on 2026-12-23.
-3. **Unit 04: Sign-in and sessions (API).**
+3. **Unit 05: Sign-up, confirm and sign-in screens (Web).**
 
 ## Blocked
 
@@ -153,6 +162,7 @@ Do not decide these in code. Ask the user.
 - **2026-12-23:** **One sign-in, both roles.** One `users` row per email; sign-up creates the chosen role's profile, and the other role is added later from Profile. Email is unique platform-wide.
 - **2026-12-23:** Local PostgreSQL (and later Redis, MinIO, Mailpit) runs in Docker. PostgreSQL is on host port 5433.
 - **2026-12-23:** Confirmation resend works by email address and always answers 204, with a 60-second cooldown per account. Only the newest confirmation link works. Emails are simple branded HTML plus plain text.
+- **2026-12-23:** Sign-up and resend are limited to 10 requests per hour per IP each. No new-device alert on an account's first sign-in. Every signed-in route needs a confirmed email unless marked `@AllowUnverifiedEmail()`. Writes without an `Origin` header are allowed; a wrong `Origin` is refused.
 - **2026-12-23:** Common passwords are checked against the SecLists `10k-most-common.txt` list, committed in `apps/api/src/auth/data/`.
 
 **Agent defaults written into the context files (not yet reviewed by the user, so change on request)**
@@ -177,10 +187,16 @@ Record here anything the agent assumed because the user said to proceed without 
 
 ## Session Notes
 
+**2026-12-23 (Unit 04)**
+- The user chose: 10 requests per hour per IP on sign-up and resend, no new-device alert on the first sign-in, a confirmed email required on all signed-in routes except a short list, and requests without `Origin` allowed.
+- Built Unit 04. The test-only `GET /api/test-probe` route exists only in e2e (`test/support/probe.controller.ts`).
+- `.env` cannot be sourced by bash (`EMAIL_FROM` has unquoted `<…>`); the API loads it itself, so start the built API with `PORT=3001 node dist/apps/api/main.js` from the repo root.
+- **Resume here:** Next Up 1–2, then Unit 05. Run `docker compose up -d` (or `sg docker -c "docker compose up -d"` until the next login) before `nx serve api` or `nx run api:e2e`.
+
 **2026-12-23 (Unit 03)**
 - The user chose: resend by email address (always 204), a 60 s cooldown, only the newest link working, and a simple branded email.
 - Built Unit 03. `@nestjs/bullmq` stays on 11 (12 is ESM-only). BullMQ 6 needs `ioredis` installed alongside it.
-- Unit 02's commit (`d4b8aca`) was not on GitHub yet when Unit 03 started; the user is pushing it.
+- The user pushed Units 02 and 03 (`origin/main` = `3c7c67d`).
 - **Resume here:** Next Up 1–2, then Unit 04. Run `docker compose up -d` (or `sg docker -c "docker compose up -d"` until the next login) before `nx serve api` or `nx run api:e2e`.
 
 **2026-12-23 (Unit 02)**

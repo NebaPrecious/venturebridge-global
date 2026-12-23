@@ -1,4 +1,4 @@
-import { toMemberView, type MemberRecord } from './auth.mapper';
+import { toMemberView, toMeView, type MemberRecord } from './auth.mapper';
 
 const record: MemberRecord = {
   id: '00000000-0000-4000-8000-000000000001',
@@ -28,5 +28,26 @@ describe('toMemberView', () => {
         emailVerifiedAt: new Date(),
       }),
     ).toMatchObject({ roles: ['founder', 'investor'], emailVerified: true });
+  });
+});
+
+describe('toMeView', () => {
+  it('returns exactly the member view keys plus access', () => {
+    expect(Object.keys(toMeView(record)).sort()).toEqual(
+      ['access', 'email', 'emailVerified', 'fullName', 'id', 'locale', 'phone', 'roles'].sort(),
+    );
+  });
+
+  it('derives access levels', () => {
+    expect(toMeView(record).access).toEqual(['signed_in', 'founder']);
+    expect(toMeView({ ...record, emailVerifiedAt: new Date() }).access).toEqual([
+      'signed_in',
+      'email_verified',
+      'founder',
+    ]);
+    expect(
+      toMeView({ ...record, emailVerifiedAt: new Date(), founderProfile: null, investorProfile: { id: 'i' } })
+        .access,
+    ).toEqual(['signed_in', 'email_verified']);
   });
 });
